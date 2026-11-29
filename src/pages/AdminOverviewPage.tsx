@@ -668,7 +668,7 @@ export function AdminOverviewPage() {
             },
             {
               label: 'System Version',
-              value: 'v2.1.0',
+              value: 'v2.1.1',
               icon: 'info',
               valueClass: 'text-realm-green',
             },
