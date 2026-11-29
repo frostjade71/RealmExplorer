@@ -10,7 +10,7 @@ import { EmptyState, LoadingSpinner } from '../components/FeedbackStates'
 import { DirectoryServerCard } from '../components/DirectoryServerCard'
 import { ProjectCard } from '../components/ProjectCard'
 import { SponsorServerCard } from '../components/SponsorServerCard'
-import { PlusCircle, Pencil, Trash2, Check, Palette, Server as ServerIcon, Folder, Bookmark, BookmarkMinus } from 'lucide-react'
+import { Pencil, Trash2, Check, Palette, Server as ServerIcon, Folder, Bookmark, BookmarkMinus } from 'lucide-react'
 import { AnimatedPage } from '../components/AnimatedPage'
 import { FramerIn } from '../components/FramerIn'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -23,6 +23,7 @@ import heartIcon from '../assets/blog/minecraftheart.png'
 import { supabase } from '../lib/supabase'
 import type { Server } from '../types'
 import directoryHero from '../assets/hero/directoryhero.jpg'
+import mcWorldIcon from '../assets/homepage/mcworld.webp'
 
 const successGif = '/upgrades/4364-verification-icon.gif'
 
@@ -396,8 +397,8 @@ export function DashboardPage() {
             </button>
           </div>
           
-          <div className="flex flex-wrap items-center justify-end gap-3 w-full sm:w-auto">
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="flex-shrink-0 relative group/limit">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 w-full sm:w-auto">
+            <div className="flex-shrink-0 relative group/limit">
               <button 
                 onClick={() => {
                   if (hasReachedProjectLimit) {
@@ -408,18 +409,18 @@ export function DashboardPage() {
                     setIsProjectModalOpen(true)
                   }
                 }}
-                className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-headline font-bold transition-all text-xs md:text-sm ${
+                className={`border-2 border-b-black/90 border-r-black/90 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-none font-pixel uppercase tracking-wider text-[8px] sm:text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${
                   hasReachedProjectLimit 
-                    ? 'bg-zinc-700 text-zinc-400 hover:bg-zinc-600 border-b-[4px] border-zinc-900 active:border-b-0 active:border-t-[4px] active:border-t-transparent' 
-                    : 'bg-blue-500 hover:bg-blue-400 text-white border-b-[4px] border-blue-700 active:border-b-0 active:border-t-[4px] active:border-t-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]'
+                    ? 'bg-[#1f1f1f] hover:bg-[#282828] active:bg-[#1a1a1a] border-t-white/10 border-l-white/10 text-zinc-500' 
+                    : 'bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-t-white/30 border-l-white/30 text-zinc-200 hover:text-white'
                 }`}
               >
-                <PlusCircle className="w-4 h-4 md:w-5 h-5" />
-                New Project
+                <span className={`material-symbols-outlined text-[13px] md:text-[14px] group-hover:scale-110 transition-transform ${hasReachedProjectLimit ? 'text-zinc-500' : 'text-blue-400'}`}>add_circle</span>
+                <span>New Project</span>
               </button>
-            </motion.div>
+            </div>
 
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="flex-shrink-0 relative group/limit">
+            <div className="flex-shrink-0 relative group/limit">
               <button 
                 onClick={() => {
                   if (hasReachedLimit) {
@@ -436,16 +437,20 @@ export function DashboardPage() {
                     setIsRoleModalOpen(true)
                   }
                 }}
-                className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-headline font-bold transition-all text-xs md:text-sm ${
+                className={`border-2 border-b-black/90 border-r-black/90 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-none font-pixel uppercase tracking-wider text-[8px] sm:text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${
                   hasReachedLimit 
-                    ? 'bg-zinc-700 text-zinc-400 hover:bg-zinc-600 border-b-[4px] border-zinc-900 active:border-b-0 active:border-t-[4px] active:border-t-transparent' 
-                    : 'bg-[#4EC44E] hover:bg-[#5cd45c] text-[#002202] border-b-[4px] border-[#3da53d] active:border-b-0 active:border-t-[4px] active:border-t-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]'
+                    ? 'bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-t-white/20 border-l-white/20 text-zinc-400' 
+                    : 'bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-t-[#6be377]/50 border-l-[#6be377]/50 text-white'
                 }`}
               >
-                <PlusCircle className="w-4 h-4 md:w-5 h-5" />
-                New Server
+                <img 
+                  src={mcWorldIcon} 
+                  alt="" 
+                  className={`w-3.5 h-3.5 object-contain shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] ${hasReachedLimit ? 'opacity-40 grayscale' : ''}`} 
+                />
+                <span>New Server</span>
               </button>
-            </motion.div>
+            </div>
           </div>
         </FramerIn>
 

@@ -224,7 +224,8 @@ export function ImageUpload({ label, onUpload, value, aspectRatio = 'square', bu
                 <img 
                   src={preview} 
                   alt="preview" 
-                  className="w-full h-full object-cover"
+                  draggable={false}
+                  className="w-full h-full object-cover select-none"
                 />
                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
                   <Upload className="w-6 h-6 text-realm-green" />

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import {
@@ -51,7 +51,8 @@ import {
 } from "react-icons/si";
 import { AnimatedPage } from "../components/AnimatedPage";
 import { FramerIn } from "../components/FramerIn";
-import { motion, Reorder, AnimatePresence, useDragControls } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { usePointerReorder } from "../hooks/usePointerReorder";
 import { ImageUpload } from "../components/ImageUpload";
 import { slugify } from "../lib/urlUtils";
 import { toast } from "sonner";
@@ -130,6 +131,22 @@ export function SubmitPage() {
   const [galleryBlobs, setGalleryBlobs] = useState<Record<string, Blob | null>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitProgress, setSubmitProgress] = useState(0);
+
+  const socialReorder = usePointerReorder({
+    items: formData.social_links,
+    getId: (link) => link.localId,
+    onReorder: (newLinks) =>
+      setFormData((prev) => ({ ...prev, social_links: newLinks })),
+    axis: "y",
+  });
+
+  const galleryReorder = usePointerReorder({
+    items: formData.gallery,
+    getId: (item) => item.localId,
+    onReorder: (newGallery) =>
+      setFormData((prev) => ({ ...prev, gallery: newGallery })),
+    axis: "both",
+  });
 
   useEffect(() => {
     if (id) {
@@ -1053,22 +1070,44 @@ export function SubmitPage() {
                 </button>
               </div>
 
-              <Reorder.Group
-                axis="y"
-                values={formData.social_links}
-                onReorder={(newLinks) =>
-                  setFormData({ ...formData, social_links: newLinks })
-                }
-                className="space-y-3 max-w-2xl"
-              >
-                {(formData.social_links || []).map((link, index) => (
+              <ul className="space-y-3 max-w-2xl">
+                {(formData.social_links || []).map((link) => (
                   <SocialLinkReorderItem
                     key={link.localId}
                     link={link}
-                    index={index}
-                    formData={formData}
-                    setFormData={setFormData}
                     socialOptions={socialOptions}
+                    onChangePlatform={(val) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        social_links: prev.social_links.map((item) =>
+                          item.localId === link.localId
+                            ? { ...item, platform: val }
+                            : item,
+                        ),
+                      }))
+                    }
+                    onChangeUrl={(url) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        social_links: prev.social_links.map((item) =>
+                          item.localId === link.localId ? { ...item, url } : item,
+                        ),
+                      }))
+                    }
+                    onRemove={() =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        social_links: prev.social_links.filter(
+                          (item) => item.localId !== link.localId,
+                        ),
+                      }))
+                    }
+                    itemRef={socialReorder.registerItemRef(link.localId)}
+                    isDragging={socialReorder.draggingId === link.localId}
+                    dragStyle={socialReorder.getItemStyle(link.localId)}
+                    onStartDrag={(e) =>
+                      socialReorder.startDrag(link.localId, e)
+                    }
                   />
                 ))}
 
@@ -1078,7 +1117,7 @@ export function SubmitPage() {
                     <p className="text-zinc-500 font-headline text-xs">No social links added yet.</p>
                   </div>
                 )}
-              </Reorder.Group>
+              </ul>
             </div>
 
             <div className="space-y-2 col-span-2">
@@ -1549,24 +1588,49 @@ export function SubmitPage() {
                 </div>
               </div>
 
-              <Reorder.Group
-                axis="x"
-                values={formData.gallery}
-                onReorder={(newGallery) => setFormData({ ...formData, gallery: newGallery })}
-                className="grid grid-cols-2 md:grid-cols-5 gap-4"
-              >
+              <ul className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 {formData.gallery.map((item, index) => (
                   <GalleryReorderItem
                     key={item.localId}
                     item={item}
                     index={index}
-                    formData={formData}
-                    setFormData={setFormData}
-                    galleryBlobs={galleryBlobs}
-                    setGalleryBlobs={setGalleryBlobs}
+                    canRemove={formData.gallery.length > 0}
+                    onImageUpload={(newUrl, file) => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        gallery: prev.gallery.map((g) =>
+                          g.localId === item.localId ? { ...g, url: newUrl } : g,
+                        ),
+                      }));
+                      setGalleryBlobs((prev) => {
+                        const newBlobs = { ...prev };
+                        if (file) newBlobs[item.localId] = file;
+                        else delete newBlobs[item.localId];
+                        return newBlobs;
+                      });
+                    }}
+                    onRemove={() => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        gallery: prev.gallery.filter(
+                          (g) => g.localId !== item.localId,
+                        ),
+                      }));
+                      setGalleryBlobs((prev) => {
+                        const newBlobs = { ...prev };
+                        delete newBlobs[item.localId];
+                        return newBlobs;
+                      });
+                    }}
+                    itemRef={galleryReorder.registerItemRef(item.localId)}
+                    isDragging={galleryReorder.draggingId === item.localId}
+                    dragStyle={galleryReorder.getItemStyle(item.localId)}
+                    onStartDrag={(e) =>
+                      galleryReorder.startDrag(item.localId, e)
+                    }
                   />
                 ))}
-              </Reorder.Group>
+              </ul>
             </div>
           </div>
 
@@ -1605,53 +1669,64 @@ export function SubmitPage() {
   );
 }
 
-function GalleryReorderItem({ item, index, formData, setFormData, galleryBlobs, setGalleryBlobs }: any) {
-  const controls = useDragControls();
+interface GalleryReorderItemProps {
+  item: { url: string; localId: string };
+  index: number;
+  canRemove: boolean;
+  onImageUpload: (newUrl: string, file?: Blob) => void;
+  onRemove: () => void;
+  itemRef: (el: HTMLElement | null) => void;
+  isDragging: boolean;
+  dragStyle?: CSSProperties;
+  onStartDrag: (e: ReactPointerEvent<HTMLElement>) => void;
+}
 
+function GalleryReorderItem({
+  item,
+  index,
+  canRemove,
+  onImageUpload,
+  onRemove,
+  itemRef,
+  isDragging,
+  dragStyle,
+  onStartDrag,
+}: GalleryReorderItemProps) {
   return (
-    <Reorder.Item
-      value={item}
-      dragListener={false}
-      dragControls={controls}
-      className="relative group/gallery select-none"
+    <li
+      ref={itemRef}
+      style={dragStyle}
+      className={`relative group/gallery select-none list-none rounded-lg ${isDragging ? "ring-2 ring-realm-green/70 shadow-2xl" : ""}`}
     >
       <ImageUpload
         label={`Image ${index + 1}`}
         immediateUpload={false}
-        onUpload={(newUrl, file) => {
-          const newGallery = [...formData.gallery];
-          newGallery[index] = { ...newGallery[index], url: newUrl };
-          setFormData({ ...formData, gallery: newGallery });
-          
-          const newBlobs = { ...galleryBlobs };
-          if (file) newBlobs[item.localId] = file;
-          else delete newBlobs[item.localId];
-          setGalleryBlobs(newBlobs);
-        }}
+        onUpload={onImageUpload}
         value={item.url}
         aspectRatio="square"
       />
-      
-      <div className="absolute -top-2 -right-2 flex items-center gap-1.5 z-30 opacity-100 md:opacity-0 md:group-hover/gallery:opacity-100 transition-all">
-        <div 
-          className="w-7 h-7 bg-zinc-900/90 border border-zinc-800 text-zinc-400 rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing shadow-xl hover:text-white hover:border-zinc-700 touch-none" 
+
+      <div
+        className={`absolute -top-2 -right-2 flex items-center gap-1.5 z-30 transition-all ${
+          isDragging
+            ? "opacity-100"
+            : "opacity-100 md:opacity-0 md:group-hover/gallery:opacity-100"
+        }`}
+      >
+        <button
+          type="button"
+          draggable={false}
+          aria-label="Move Slide"
+          className="w-7 h-7 bg-zinc-900/90 border border-zinc-800 text-zinc-400 rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing shadow-xl hover:text-white hover:border-zinc-700 touch-none select-none"
           title="Move Slide"
-          onPointerDown={(e) => controls.start(e)}
+          onPointerDown={onStartDrag}
         >
           <GripVertical className="w-3.5 h-3.5" />
-        </div>
-        {formData.gallery.length > 0 && (
+        </button>
+        {canRemove && (
           <button
             type="button"
-            onClick={() => {
-              const newGallery = formData.gallery.filter(
-                (g: any) => g.localId !== item.localId,
-              );
-              setFormData({ ...formData, gallery: newGallery });
-              const newBlobs = { ...galleryBlobs };
-              delete newBlobs[item.localId];
-              setGalleryBlobs(newBlobs);
-            }}
+            onClick={onRemove}
             className="w-7 h-7 bg-zinc-900/90 border border-zinc-800 text-zinc-400 rounded-full flex items-center justify-center shadow-xl hover:text-red-500 hover:border-red-500/50"
             title="Remove Slide"
           >
@@ -1659,35 +1734,56 @@ function GalleryReorderItem({ item, index, formData, setFormData, galleryBlobs, 
           </button>
         )}
       </div>
-    </Reorder.Item>
+    </li>
   );
 }
 
-function SocialLinkReorderItem({ link, index, formData, setFormData, socialOptions }: any) {
-  const controls = useDragControls();
+interface SocialLinkReorderItemProps {
+  link: ReorderableSocialLink;
+  socialOptions: { key: string; label: string; icon: ReactNode }[];
+  onChangePlatform: (val: SocialLink["platform"]) => void;
+  onChangeUrl: (url: string) => void;
+  onRemove: () => void;
+  itemRef: (el: HTMLElement | null) => void;
+  isDragging: boolean;
+  dragStyle?: CSSProperties;
+  onStartDrag: (e: ReactPointerEvent<HTMLElement>) => void;
+}
 
+function SocialLinkReorderItem({
+  link,
+  socialOptions,
+  onChangePlatform,
+  onChangeUrl,
+  onRemove,
+  itemRef,
+  isDragging,
+  dragStyle,
+  onStartDrag,
+}: SocialLinkReorderItemProps) {
   return (
-    <Reorder.Item
-      value={link}
-      dragListener={false}
-      dragControls={controls}
-      className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 bg-zinc-950 border border-zinc-800 p-2 sm:p-3 rounded-lg group relative select-none"
+    <li
+      ref={itemRef}
+      style={dragStyle}
+      className={`flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 bg-zinc-950 border p-2 sm:p-3 rounded-lg group relative list-none transition-colors ${
+        isDragging ? "border-realm-green/60 shadow-2xl select-none" : "border-zinc-800"
+      }`}
     >
       <div className="flex items-center gap-2 w-full sm:w-auto">
-        <div 
-          className="cursor-grab active:cursor-grabbing p-1.5 text-zinc-600 hover:text-zinc-400 transition-colors hidden sm:block touch-none select-none"
-          onPointerDown={(e) => controls.start(e)}
+        <button
+          type="button"
+          draggable={false}
+          aria-label="Reorder Social Link"
+          title="Drag to reorder"
+          className="cursor-grab active:cursor-grabbing p-2 sm:p-1.5 text-zinc-500 hover:text-zinc-300 transition-colors flex items-center justify-center touch-none select-none shrink-0"
+          onPointerDown={onStartDrag}
         >
           <GripVertical className="w-4 h-4" />
-        </div>
+        </button>
         <div className="flex-1 sm:w-auto sm:flex-none">
           <CustomSelect
             value={link.platform}
-            onChange={(val) => {
-              const newLinks = [...(formData.social_links || [])];
-              newLinks[index].platform = val;
-              setFormData({ ...formData, social_links: newLinks });
-            }}
+            onChange={(val) => onChangePlatform(val as SocialLink["platform"])}
             options={socialOptions}
             className="w-auto flex-shrink-0"
             hideLabel={true}
@@ -1700,26 +1796,17 @@ function SocialLinkReorderItem({ link, index, formData, setFormData, socialOptio
           placeholder="https://..."
           className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2.5 text-white outline-none focus:border-realm-green transition-all font-headline text-xs"
           value={link.url}
-          onChange={(e) => {
-            const newLinks = [...(formData.social_links || [])];
-            newLinks[index].url = e.target.value;
-            setFormData({ ...formData, social_links: newLinks });
-          }}
+          onChange={(e) => onChangeUrl(e.target.value)}
         />
         <button
           type="button"
-          onClick={() => {
-            const newLinks = (formData.social_links || []).filter(
-              (_: any, i: number) => i !== index,
-            );
-            setFormData({ ...formData, social_links: newLinks });
-          }}
+          onClick={onRemove}
           className="p-2.5 text-red-500/50 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors flex-shrink-0"
           title="Remove Link"
         >
           <Trash2 className="w-4 h-4" />
         </button>
       </div>
-    </Reorder.Item>
+    </li>
   );
 }
