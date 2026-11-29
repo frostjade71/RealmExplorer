@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
@@ -38,6 +38,7 @@ const goldenBg = '/upgrades/golden-bg.webp'
 
 import { MetaTags } from '../components/MetaTags'
 import { listingTitle, plainText } from '../lib/seo'
+import { extractRealmCode, getRealmConnectUrl } from '../lib/urlUtils'
 
 export function ServerDetailPage() {
   const isMobile = useIsMobile()
@@ -203,6 +204,70 @@ export function ServerDetailPage() {
       toast.success('Bedrock IP Copied!', { description: `${fullIp} copied to clipboard` })
       setTimeout(() => setBedrockCopied(false), 2000)
     }
+  }
+
+  const realmFallbackCleanupRef = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    return () => {
+      realmFallbackCleanupRef.current?.()
+    }
+  }, [])
+
+  const handleRealmConnectClick = () => {
+    realmFallbackCleanupRef.current?.()
+    const realmCode = extractRealmCode(server?.ip_or_code)
+    const invitePageUrl = realmCode
+      ? `https://www.minecraft.net/en-us/open?inviteCode=${encodeURIComponent(realmCode)}`
+      : (server?.ip_or_code && /^https?:\/\//i.test(server.ip_or_code.trim()) ? server.ip_or_code.trim() : undefined)
+
+    let redirectTimerId: number | undefined
+
+    const cleanup = () => {
+      window.clearTimeout(timerId)
+      if (redirectTimerId !== undefined) {
+        window.clearTimeout(redirectTimerId)
+      }
+      window.removeEventListener('blur', handleLaunched)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      if (realmFallbackCleanupRef.current === cleanup) {
+        realmFallbackCleanupRef.current = null
+      }
+    }
+
+    const handleLaunched = () => {
+      cleanup()
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) cleanup()
+    }
+
+    const timerId = window.setTimeout(() => {
+      window.removeEventListener('blur', handleLaunched)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+
+      if (!invitePageUrl) {
+        cleanup()
+        toast.info('Minecraft Bedrock not detected', {
+          description: 'Could not launch Minecraft on this device. Make sure Minecraft Bedrock is installed.'
+        })
+        return
+      }
+
+      toast.info('Minecraft Bedrock not detected', {
+        description: 'Could not launch Minecraft on this device. Redirecting to Invite Page....'
+      })
+
+      redirectTimerId = window.setTimeout(() => {
+        cleanup()
+        window.location.href = invitePageUrl
+      }, 2000)
+    }, 1000)
+
+    window.addEventListener('blur', handleLaunched)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    realmFallbackCleanupRef.current = cleanup
   }
 
   const handleVote = () => {
@@ -523,20 +588,29 @@ export function ServerDetailPage() {
               )}
 
               {/* Realm Button */}
-              {server.type === 'realm' && (
-                <div className="flex flex-col gap-1 w-full sm:w-auto">
-                   <div className="text-[8px] md:text-[9px] font-bold text-zinc-600 uppercase tracking-widest ml-1">Join Realm</div>
-                    <motion.a 
-                    href={server.verify_discord ? (server.website_url ?? undefined) : (server.ip_or_code?.startsWith('http') ? server.ip_or_code : `https://realms.gg/${server.ip_or_code}`)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center justify-center gap-2 bg-[#4EC44E] hover:bg-[#5cd45c] text-zinc-950 px-4 md:px-5 py-2 md:py-2.5 rounded-md font-headline font-bold text-xs md:text-sm border-b-[4px] border-[#3da53d] active:border-b-0 active:border-t-[4px] active:border-t-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] w-full transition-colors"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                    {server.verify_discord ? 'Verify on Discord' : 'Connect'}
-                  </motion.a>
-                </div>
-              )}
+              {server.type === 'realm' && (() => {
+                const realmHref = server.verify_discord
+                  ? (server.website_url ?? undefined)
+                  : getRealmConnectUrl(server.ip_or_code)
+                const isExternalHttp = Boolean(realmHref && /^https?:\/\//i.test(realmHref))
+                const isMinecraftDeepLink = Boolean(realmHref && /^minecraft:\/\//i.test(realmHref))
+
+                return (
+                  <div className="flex flex-col gap-1 w-full sm:w-auto">
+                     <div className="text-[8px] md:text-[9px] font-bold text-zinc-600 uppercase tracking-widest ml-1">Join Realm</div>
+                      <motion.a 
+                      href={realmHref}
+                      target={isExternalHttp ? "_blank" : undefined}
+                      rel={isExternalHttp ? "noreferrer" : undefined}
+                      onClick={isMinecraftDeepLink ? handleRealmConnectClick : undefined}
+                      className="flex items-center justify-center gap-2 bg-[#4EC44E] hover:bg-[#5cd45c] text-zinc-950 px-4 md:px-5 py-2 md:py-2.5 rounded-md font-headline font-bold text-xs md:text-sm border-b-[4px] border-[#3da53d] active:border-b-0 active:border-t-[4px] active:border-t-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] w-full transition-colors"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      {server.verify_discord ? 'Verify on Discord' : 'Connect'}
+                    </motion.a>
+                  </div>
+                )
+              })()}
               
               <div className="flex gap-2 w-full sm:w-auto pt-1 sm:pt-0">
                 {/* Discord Link (Repurposed website_url) */}
