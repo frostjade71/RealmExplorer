@@ -121,7 +121,7 @@ export function PrivacyPage() {
         <FramerIn className="w-full md:flex-1 font-headline bg-zinc-900/30 border border-white/5 rounded-2xl p-6 md:p-10 backdrop-blur-sm">
           <div className="mb-10 md:mb-16 text-center md:text-left">
             <h1 className="text-2xl sm:text-3xl md:text-5xl font-body font-bold text-white tracking-tight mb-4">Privacy Policy</h1>
-            <p className="text-zinc-500 font-headline text-xs md:text-lg">Effective Date: May 5, 2026</p>
+            <p className="text-zinc-500 font-headline text-xs md:text-lg">Effective Date: November 30, 2026</p>
           </div>
 
           <div className="w-full">
@@ -134,9 +134,10 @@ export function PrivacyPage() {
                 </p>
                 <div className="w-full ml-2">
                   <ul className="list-disc list-inside">
-                    <li className="mb-1"><strong>Account Info:</strong> Discord ID, username, and avatar via OAuth.</li>
-                    <li className="mb-1"><strong>Listing Data:</strong> IP addresses, descriptions, and images you submit.</li>
-                    <li className="mb-1"><strong>Technical Data:</strong> Browser type, device info, and basic usage logs.</li>
+                    <li className="mb-1"><strong>Account Info:</strong> Discord ID, username, avatar, banner, and avatar decoration via Discord OAuth (<code>identify</code> scope only; we do not collect your email), plus optional profile bio and social links you add.</li>
+                    <li className="mb-1"><strong>Listing &amp; Project Data:</strong> Minecraft server IPs, ports, realm codes, descriptions, images, project files, and changelogs you submit.</li>
+                    <li className="mb-1"><strong>Activity &amp; Community Data:</strong> Votes (including optional Minecraft usernames for Votifier vote rewards), ratings, saves, likes, reports, and moderation appeals.</li>
+                    <li className="mb-1"><strong>Technical Data:</strong> Browser type, device info, request metadata, and basic usage logs.</li>
                   </ul>
                 </div>
               </div>
@@ -150,9 +151,10 @@ export function PrivacyPage() {
                 </p>
                 <div className="w-full ml-2">
                   <ul className="list-disc list-inside">
-                    <li className="mb-1">To authenticate your account and manage server listings.</li>
-                    <li className="mb-1">To personalize your experience and show relevant content.</li>
-                    <li className="mb-1">To prevent abuse, spam, and maintain platform security.</li>
+                    <li className="mb-1">To authenticate your account and manage server and project listings.</li>
+                    <li className="mb-1">To process votes, ratings, Votifier vote rewards (forwarding your Minecraft username to the selected server), Explorer+ subscriptions, and server sponsorships.</li>
+                    <li className="mb-1">To send service notifications (including Discord DMs for account, listing, or payment updates) and personalize your experience.</li>
+                    <li className="mb-1">To review reports and appeals, prevent abuse and spam, and maintain platform security.</li>
                   </ul>
                 </div>
               </div>
@@ -162,10 +164,10 @@ export function PrivacyPage() {
               <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Payments</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
-                  For Explorer+ subscriptions, payments are handled by <strong>PayPal</strong>.
+                  For Explorer+ subscriptions and Server Sponsorships, payments are handled by <strong>PayPal</strong>.
                 </p>
                 <p className="mb-3">
-                  We share your User ID and transaction details with PayPal to process payments. We <strong>do not</strong> store your credit card or full financial details on our servers.
+                  We share your User ID and transaction details with PayPal to process payments and store payment reference records (such as the PayPal Order ID, PayPal Payer ID, amount, currency, and status). We <strong>do not</strong> store your credit card or full financial details on our servers.
                 </p>
               </div>
             </div>
@@ -183,6 +185,9 @@ export function PrivacyPage() {
                     <li className="mb-1"><strong>Portability:</strong> Request a machine-readable copy of your data.</li>
                   </ul>
                 </div>
+                <p className="mt-3">
+                  To exercise any of these rights, please contact us via <a href="https://discord.com/channels/1258132272419311676/1456663068363718758" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">Discord</a>.
+                </p>
               </div>
             </div>
 
@@ -190,7 +195,7 @@ export function PrivacyPage() {
               <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Retention</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
-                  We retain account data as long as your account is active. Payment transaction records are kept for a minimum of 7 years to comply with financial and tax regulations.
+                  We retain account, listing, and activity data as long as your account is active or until you request deletion. Moderation, audit, report, and appeal logs may be retained as needed for platform safety and abuse prevention. Payment transaction records are kept for a minimum of 7 years to comply with financial and tax regulations.
                 </p>
               </div>
             </div>
@@ -199,12 +204,12 @@ export function PrivacyPage() {
               <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Cookies</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
-                  We use cookies to keep you logged in and to track site performance:
+                  We use cookies and browser storage (such as <code>localStorage</code> and <code>sessionStorage</code>) to keep you logged in, remember preferences, and monitor site performance:
                 </p>
                 <div className="w-full ml-2">
                   <ul className="list-disc list-inside">
-                    <li className="mb-1"><strong>Essential:</strong> Required for login and session management (Supabase).</li>
-                    <li className="mb-1"><strong>Analytics:</strong> Used to track site visits and speed (Vercel).</li>
+                    <li className="mb-1"><strong>Essential:</strong> Browser storage required for login and session management (Supabase), site preferences, and security or payment cookies set by third-party providers (such as Cloudflare and PayPal during checkout).</li>
+                    <li className="mb-1"><strong>Analytics:</strong> Cookieless traffic and performance monitoring used to measure site visits and speed (Vercel Web Analytics &amp; Speed Insights, and Cloudflare).</li>
                   </ul>
                 </div>
               </div>
@@ -218,11 +223,13 @@ export function PrivacyPage() {
                 </p>
                 <div className="w-full ml-2">
                   <ul className="list-disc list-inside">
-                    <li className="mb-1"><a href="https://discord.com/privacy" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">Discord</a> (Authentication)</li>
-                    <li className="mb-1"><a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">Supabase</a> (Database & Auth)</li>
-                    <li className="mb-1"><a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">Vercel</a> (Hosting & Analytics)</li>
+                    <li className="mb-1"><a href="https://discord.com/privacy" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">Discord</a> (Authentication &amp; Notifications)</li>
+                    <li className="mb-1"><a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">Supabase</a> (Database, Auth &amp; File Storage)</li>
+                    <li className="mb-1"><a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">Vercel</a> (Hosting &amp; Analytics)</li>
+                    <li className="mb-1"><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">Cloudflare</a> (DNS, Security &amp; Analytics)</li>
                     <li className="mb-1"><a href="https://www.paypal.com/webapps/mpp/ua/privacy-full" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">PayPal</a> (Payments)</li>
                     <li className="mb-1"><a href="https://mcstatus.io/" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">mcstatus.io</a> (Minecraft Server Status API)</li>
+                    <li className="mb-1"><a href="https://communityone.io/data_privacy/" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">CommunityOne</a> (AI Support Widget)</li>
                   </ul>
                 </div>
               </div>
@@ -232,7 +239,7 @@ export function PrivacyPage() {
               <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Storage</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
-                  Realm Explorer is operated from the <strong>United States</strong>. Personal data collected from users globally is transferred to and stored on servers located in the United States. By using the site, you consent to this transfer.
+                  Realm Explorer&apos;s database and file storage are hosted in <strong>Singapore</strong>. Personal data collected from users globally is transferred to and stored on servers located in Singapore, while third-party providers (such as Vercel, Discord, and PayPal) may process data in other regions. By using the site, you consent to this transfer.
                 </p>
               </div>
             </div>
