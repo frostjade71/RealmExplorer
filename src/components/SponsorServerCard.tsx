@@ -5,6 +5,7 @@ import { motion, type Variants } from 'framer-motion'
 import { slugify } from '../lib/urlUtils'
 import directoryHero from '../assets/hero/directoryhero.jpg'
 import { Server as ServerIcon, Box, WifiOff } from 'lucide-react'
+import { getSponsorBorderTheme } from '../lib/sponsorThemes'
 
 export function SponsorServerCard({ 
   server, 
@@ -25,50 +26,7 @@ export function SponsorServerCard({
     rejected: { label: 'Rejected', bg: 'bg-red-500/10', text: 'text-red-500' }
   }[server.status as string] || { label: server.status, bg: 'bg-zinc-800', text: 'text-zinc-400' }
 
-  // Dynamic color themes
-  const colorThemes: Record<string, {
-    glow: string, conic1: string, conic2: string, border: string,
-    barFrom: string, barVia: string, barTo: string, barShadow: string,
-    accent: string, borderAccent: string
-  }> = {
-    diamond: {
-      glow: 'from-cyan-500 via-teal-400 to-cyan-500',
-      conic1: '#22d3ee', conic2: '#2dd4bf',
-      border: 'border-cyan-400/20', barFrom: 'from-cyan-400', barVia: 'via-teal-300', barTo: 'to-cyan-400',
-      barShadow: 'shadow-[0_0_15px_rgba(34,211,238,0.5)]',
-      accent: 'text-cyan-400', borderAccent: 'border-cyan-400'
-    },
-    royal_blue: {
-      glow: 'from-blue-600 via-indigo-500 to-blue-600',
-      conic1: '#2563eb', conic2: '#4f46e5',
-      border: 'border-blue-500/20', barFrom: 'from-blue-500', barVia: 'via-indigo-400', barTo: 'to-blue-500',
-      barShadow: 'shadow-[0_0_15px_rgba(59,130,246,0.5)]',
-      accent: 'text-blue-400', borderAccent: 'border-blue-500'
-    },
-    emerald: {
-      glow: 'from-emerald-600 via-green-500 to-emerald-600',
-      conic1: '#059669', conic2: '#10b981',
-      border: 'border-emerald-500/20', barFrom: 'from-emerald-500', barVia: 'via-green-400', barTo: 'to-emerald-500',
-      barShadow: 'shadow-[0_0_15px_rgba(16,185,129,0.5)]',
-      accent: 'text-emerald-400', borderAccent: 'border-emerald-500'
-    },
-    dandelion: {
-      glow: 'from-yellow-500 via-amber-400 to-yellow-500',
-      conic1: '#eab308', conic2: '#f59e0b',
-      border: 'border-yellow-400/20', barFrom: 'from-yellow-400', barVia: 'via-amber-300', barTo: 'to-yellow-400',
-      barShadow: 'shadow-[0_0_15px_rgba(234,179,8,0.5)]',
-      accent: 'text-yellow-400', borderAccent: 'border-yellow-400'
-    },
-    white: {
-      glow: 'from-zinc-300 via-white to-zinc-300',
-      conic1: '#e4e4e7', conic2: '#ffffff',
-      border: 'border-white/20', barFrom: 'from-zinc-300', barVia: 'via-white', barTo: 'to-zinc-300',
-      barShadow: 'shadow-[0_0_15px_rgba(255,255,255,0.3)]',
-      accent: 'text-zinc-300', borderAccent: 'border-white'
-    }
-  }
-
-  const theme = colorThemes[server.sponsor_border_color || 'diamond'] || colorThemes.diamond
+  const theme = getSponsorBorderTheme(server.sponsor_border_color)
 
   const cardVariants: Variants = {
     initial: { y: 0, scale: 1 },

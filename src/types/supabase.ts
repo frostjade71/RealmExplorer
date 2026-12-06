@@ -1524,34 +1524,50 @@ export type Database = {
         Row: {
           code: string
           created_at: string | null
+          duration_days: number | null
           duration_months: number | null
           expires_at: string | null
           id: string
           is_used: boolean | null
+          server_id: string | null
           used_at: string | null
           used_by: string | null
+          voucher_type: string
         }
         Insert: {
           code: string
           created_at?: string | null
+          duration_days?: number | null
           duration_months?: number | null
           expires_at?: string | null
           id?: string
           is_used?: boolean | null
+          server_id?: string | null
           used_at?: string | null
           used_by?: string | null
+          voucher_type?: string
         }
         Update: {
           code?: string
           created_at?: string | null
+          duration_days?: number | null
           duration_months?: number | null
           expires_at?: string | null
           id?: string
           is_used?: boolean | null
+          server_id?: string | null
           used_at?: string | null
           used_by?: string | null
+          voucher_type?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "vouchers_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "vouchers_used_by_fkey"
             columns: ["used_by"]
@@ -1673,6 +1689,10 @@ export type Database = {
     }
     Functions: {
       check_expired_subscriptions: { Args: never; Returns: undefined }
+      check_voucher: {
+        Args: { p_code: string; p_expected_type?: string }
+        Returns: Json
+      }
       get_my_role: { Args: never; Returns: string }
       get_server_details: { Args: { server_slug: string }; Returns: Json }
       get_server_rank: { Args: { server_uuid: string }; Returns: number }
@@ -1712,6 +1732,10 @@ export type Database = {
       increment_blog_post_views: {
         Args: { post_id: string }
         Returns: undefined
+      }
+      redeem_sponsorship_voucher: {
+        Args: { p_code: string; p_server_id: string }
+        Returns: Json
       }
       reset_all_cooldowns: { Args: never; Returns: undefined }
       reset_all_otm_votes: { Args: never; Returns: undefined }

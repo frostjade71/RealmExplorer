@@ -1,4 +1,4 @@
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useServers, useServerPlatforms } from '../hooks/queries'
 import { useEffect, useState, useMemo } from 'react'
 import { createPortal } from 'react-dom'
@@ -12,7 +12,7 @@ import { LoadingSpinner, EmptyState } from '../components/FeedbackStates'
 import { AnimatedPage } from '../components/AnimatedPage'
 import { FramerIn } from '../components/FramerIn'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, X, MoreHorizontal, Globe, Shuffle, Pickaxe, Swords, Cloud, Target, Box, Lock, Gamepad2, Settings } from 'lucide-react'
+import { Search, X, MoreHorizontal, Globe, Shuffle, Palette, Pickaxe, Swords, Cloud, Target, Box, Lock, Gamepad2, Settings } from 'lucide-react'
 import { useIsMobile } from '../hooks/useMediaQuery'
 import { useAuth } from '../contexts/AuthContext'
 import directoryHero from '../assets/hero/directoryhero.jpg'
@@ -44,6 +44,7 @@ const SERVER_TYPES = [
 
 export function DirectoryPage({ landing }: { landing?: LandingPage }) {
   const isMobile = useIsMobile()
+  const location = useLocation()
   const navigate = useNavigate()
   const { shuffleCooldown, startShuffleCooldown } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -80,14 +81,31 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
 
   const [shuffleSeed, setShuffleSeed] = useState(0)
   const [showShuffleToast, setShowShuffleToast] = useState(false)
+  const [showBorderColorToast, setShowBorderColorToast] = useState(false)
+  const [sponsoredServerSlug, setSponsoredServerSlug] = useState<string | null>(null)
 
   useEffect(() => {
+    const state = location.state as { showSponsorColorToast?: boolean; sponsorServerSlug?: string | null } | null
+    if (!state?.showSponsorColorToast) return
+
+    setSponsoredServerSlug(state.sponsorServerSlug ?? null)
+    const timer = setTimeout(() => {
+      setShowBorderColorToast(true)
+      navigate(location.pathname + location.search, { replace: true, state: null })
+    }, 800)
+    return () => clearTimeout(timer)
+  }, [location.state, location.pathname, location.search, navigate])
+
+  useEffect(() => {
+    const state = location.state as { showSponsorColorToast?: boolean } | null
+    if (state?.showSponsorColorToast || showBorderColorToast) return
+
     const dismissed = localStorage.getItem('shuffle-toast-dismissed')
     if (!dismissed) {
       const timer = setTimeout(() => setShowShuffleToast(true), 1200)
       return () => clearTimeout(timer)
     }
-  }, [])
+  }, [location.state, showBorderColorToast])
 
   const handleShuffle = () => {
     if (shuffleCooldown > 0) return
@@ -103,6 +121,17 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
   const handleToastShuffle = () => {
     handleToastDismiss()
     handleShuffle()
+  }
+
+  const handleBorderColorToastDismiss = () => {
+    setShowBorderColorToast(false)
+  }
+
+  const handleChangeColorClick = () => {
+    setShowBorderColorToast(false)
+    navigate('/dashboard#your-sponsors', {
+      state: { sponsorServerSlug: sponsoredServerSlug },
+    })
   }
 
   // Sync local search when URL changes (e.g. back button)
@@ -280,7 +309,7 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
           >
             <div className="flex items-center gap-3 mb-6">
               <h2 className="text-base md:text-lg font-pixel text-white/90 tracking-wide">
-                Sponsors
+                Our Sponsors
               </h2>
               <div className="h-[1px] flex-grow bg-gradient-to-r from-white/20 to-transparent" />
             </div>
@@ -482,9 +511,58 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
       </nav>
     </div>
 
-      {!isLatest && createPortal(
+      {(showBorderColorToast || !isLatest) && createPortal(
         <AnimatePresence mode="wait">
-          {showShuffleToast ? (
+          {showBorderColorToast ? (
+            <motion.div
+              key="border-color-toast"
+              initial={{ x: 100, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: 100, opacity: 0 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 240 }}
+              className="fixed bottom-6 right-3 sm:bottom-8 sm:right-6 md:right-8 z-[50] w-[calc(100%-1.5rem)] max-w-[320px] pointer-events-auto"
+            >
+              <div className="relative bg-[#313233] border-[3px] border-[#101010] shadow-[5px_5px_0_rgba(0,0,0,0.65)] p-2.5 sm:p-3 flex flex-col gap-2 rounded-none">
+                <div className="absolute inset-0 border-t-2 border-l-2 border-white/20 pointer-events-none" />
+                <div className="absolute inset-0 border-b-2 border-r-2 border-black/60 pointer-events-none" />
+
+                <div className="relative z-10 flex gap-2.5 items-start">
+                  <div className="relative shrink-0 w-12 h-12 border-2 border-[#101010] bg-black/60 shadow-inner flex items-center justify-center overflow-hidden">
+                    <div className="absolute inset-0 border-t border-l border-white/10 border-b border-r border-black/60 pointer-events-none z-10" />
+                    <Palette className="w-6 h-6 text-[#5ce1e6] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]" />
+                  </div>
+
+                  <div className="flex-1 min-w-0 pr-5">
+                    <h4 className="font-pixel text-[10px] sm:text-[11px] text-white uppercase leading-snug drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                      Server Border
+                    </h4>
+                    <p className="text-zinc-300 font-headline text-[9px] sm:text-[10px] leading-tight mt-1 drop-shadow-[0_1px_1px_rgba(0,0,0,0.7)]">
+                      Want to change your Server Border Color?
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={handleBorderColorToastDismiss}
+                    className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-[#212223] hover:bg-[#2c2d2e] border border-[#101010] border-t-white/30 border-l-white/30 border-b-black/80 border-r-black/80 text-white/70 hover:text-white shadow-[1px_1px_0_rgba(0,0,0,0.5)] active:translate-y-0.5 flex items-center justify-center transition-all z-20"
+                    aria-label="Dismiss border color recommendation"
+                  >
+                    <X size={12} />
+                  </button>
+                </div>
+
+                <div className="relative z-10 pt-0.5">
+                  <motion.button
+                    whileTap={{ scale: 0.96, y: 1 }}
+                    onClick={handleChangeColorClick}
+                    className="w-full bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-2 border-t-[#6be377]/40 border-l-[#6be377]/40 border-b-black/90 border-r-black/90 text-white font-pixel text-[8px] sm:text-[9px] uppercase tracking-wider py-1.5 px-3 shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 font-bold transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                  >
+                    <Palette size={11} className="text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]" />
+                    <span className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">Change Color</span>
+                  </motion.button>
+                </div>
+              </div>
+            </motion.div>
+          ) : showShuffleToast ? (
             <motion.div
               key="shuffle-toast"
               initial={{ x: 100, opacity: 0 }}

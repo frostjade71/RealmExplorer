@@ -8,14 +8,16 @@ export function DiscordInviteCard({
   bannerImg, 
   logoImg,
   className,
-  websiteUrl
+  websiteUrl,
+  compactMobile = false
 }: { 
   inviteCode: string, 
   title?: string,
   bannerImg?: string, 
   logoImg?: string,
   className?: string,
-  websiteUrl?: string
+  websiteUrl?: string,
+  compactMobile?: boolean
 }) {
   const [data, setData] = useState<{
     online: number;
@@ -91,38 +93,38 @@ export function DiscordInviteCard({
 
   return (
     <div className={`group bg-zinc-900 rounded-xl overflow-hidden shadow-2xl border border-zinc-800/50 flex flex-col text-left z-20 ${className || 'w-[350px] max-w-full'}`}>
-      <div className="h-[120px] w-full relative bg-zinc-800 shrink-0">
+      <div className={`${compactMobile ? 'h-[84px] md:h-[120px]' : 'h-[120px]'} w-full relative bg-zinc-800 shrink-0`}>
         <img src={displayData.bannerUrl || bannerImg} alt="Banner" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
       </div>
-      <div className="px-4 pb-4 relative flex-1 flex flex-col">
-        <div className="absolute -top-10 left-4 p-1.5 bg-zinc-900 rounded-2xl">
-          <div className="w-16 h-16 rounded-xl overflow-hidden bg-zinc-950 flex items-center justify-center">
+      <div className={`${compactMobile ? 'px-3 pb-3 md:px-4 md:pb-4' : 'px-4 pb-4'} relative flex-1 flex flex-col`}>
+        <div className={`absolute ${compactMobile ? '-top-7 left-3 p-1 rounded-xl md:-top-10 md:left-4 md:p-1.5 md:rounded-2xl' : '-top-10 left-4 p-1.5 rounded-2xl'} bg-zinc-900`}>
+          <div className={`${compactMobile ? 'w-12 h-12 rounded-lg md:w-16 md:h-16 md:rounded-xl' : 'w-16 h-16 rounded-xl'} overflow-hidden bg-zinc-950 flex items-center justify-center`}>
             <img src={displayData.iconUrl || logoImg} alt="Logo" className="w-full h-full object-cover" />
           </div>
         </div>
-        <div className="mt-10 flex-1 flex flex-col">
-          <h3 className="text-white font-bold text-lg mb-1 font-sans">{title || displayData.title}</h3>
-          <div className="flex items-center gap-3 text-[#b5bac1] text-sm font-sans mb-4">
+        <div className={`${compactMobile ? 'mt-7 md:mt-10' : 'mt-10'} flex-1 flex flex-col`}>
+          <h3 className={`text-white font-bold ${compactMobile ? 'text-base md:text-lg mb-0.5 md:mb-1' : 'text-lg mb-1'} font-sans`}>{title || displayData.title}</h3>
+          <div className={`flex items-center text-[#b5bac1] font-sans ${compactMobile ? 'gap-2.5 md:gap-3 text-xs md:text-sm mb-2.5 md:mb-4' : 'gap-3 text-sm mb-4'}`}>
             <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-[#23a559]"></div>
+              <div className={`${compactMobile ? 'w-2 h-2 md:w-2.5 md:h-2.5' : 'w-2.5 h-2.5'} rounded-full bg-[#23a559]`}></div>
               <span>{formatNumber(displayData.online)} Online</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-[#80848e]"></div>
+              <div className={`${compactMobile ? 'w-2 h-2 md:w-2.5 md:h-2.5' : 'w-2.5 h-2.5'} rounded-full bg-[#80848e]`}></div>
               <span>{formatNumber(displayData.members)} Members</span>
             </div>
           </div>
           
-          <p className="text-[#dbdee1] text-sm leading-relaxed mb-4 font-sans whitespace-pre-wrap">
+          <p className={`text-[#dbdee1] font-sans whitespace-pre-wrap ${compactMobile ? 'text-xs md:text-sm leading-snug md:leading-relaxed mb-2.5 md:mb-4' : 'text-sm leading-relaxed mb-4'}`}>
             {displayData.description.split(' ').map((word, i) => 
               word.startsWith('http') 
                 ? <a key={i} href={word} target="_blank" rel="noreferrer" className="text-[#00a8fc] hover:underline">{word} </a>
                 : word + ' '
             )}
           </p>
-          <div className="flex flex-wrap gap-2 mb-4">
+          <div className={`flex flex-wrap ${compactMobile ? 'gap-1.5 md:gap-2 mb-3 md:mb-4' : 'gap-2 mb-4'}`}>
             {displayData.tags.map(tag => (
-              <span key={tag} className="px-3 py-1 bg-zinc-950 text-[#dbdee1] text-xs font-semibold rounded-full font-sans">
+              <span key={tag} className={`${compactMobile ? 'px-2 py-0.5 text-[10px] md:px-3 md:py-1 md:text-xs' : 'px-3 py-1 text-xs'} bg-zinc-950 text-[#dbdee1] font-semibold rounded-full font-sans`}>
                 {tag}
               </span>
             ))}
@@ -133,9 +135,9 @@ export function DiscordInviteCard({
                 href={websiteUrl} 
                 target="_blank" 
                 rel="noreferrer"
-                className="flex-1 flex items-center justify-center gap-2 bg-[#4e5058] hover:bg-[#6d6f78] text-white text-center font-semibold py-2.5 rounded text-sm transition-colors font-sans"
+                className={`flex-1 flex items-center justify-center gap-1.5 md:gap-2 bg-[#4e5058] hover:bg-[#6d6f78] text-white text-center font-semibold rounded transition-colors font-sans ${compactMobile ? 'py-2 text-xs md:py-2.5 md:text-sm' : 'py-2.5 text-sm'}`}
               >
-                <Globe className="w-4 h-4" />
+                <Globe className={compactMobile ? 'w-3.5 h-3.5 md:w-4 md:h-4' : 'w-4 h-4'} />
                 Website
               </a>
             )}
@@ -143,9 +145,9 @@ export function DiscordInviteCard({
               href={`https://discord.gg/${inviteCode}`} 
               target="_blank" 
               rel="noreferrer"
-              className="flex-1 flex items-center justify-center gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white text-center font-semibold py-2.5 rounded text-sm transition-colors font-sans"
+              className={`flex-1 flex items-center justify-center gap-1.5 md:gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white text-center font-semibold rounded transition-colors font-sans ${compactMobile ? 'py-2 text-xs md:py-2.5 md:text-sm' : 'py-2.5 text-sm'}`}
             >
-              <SiDiscord className="w-4 h-4" />
+              <SiDiscord className={compactMobile ? 'w-3.5 h-3.5 md:w-4 md:h-4' : 'w-4 h-4'} />
               Join Server
             </a>
           </div>

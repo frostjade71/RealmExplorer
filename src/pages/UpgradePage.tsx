@@ -6,10 +6,16 @@ import { FramerIn } from '../components/FramerIn'
 import { useAuth } from '../contexts/AuthContext'
 import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js'
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { LoadingSpinner } from '../components/FeedbackStates'
 import { useIsMobile } from '../hooks/useMediaQuery'
 import { ConfirmationModal } from '../components/ConfirmationModal'
+import { SponsorshipServerModal } from '../components/SponsorshipServerModal'
+import { MinecraftActionButton } from '../components/MinecraftActionButton'
 import { useCancelSubscriptionMutation } from '../hooks/mutations'
+import { useUserServers } from '../hooks/queries'
+import { supabase } from '../lib/supabase'
 import { toast } from 'sonner'
 const upgradeHero = '/upgrades/goldvault.jpg'
 const goldGradient = '/upgrades/gold-minecraft-gradient.webp'
@@ -17,50 +23,146 @@ import directoryHero from '../assets/hero/directoryhero.jpg'
 const successGif = '/upgrades/4364-verification-icon.gif'
 import snowBlocksBg from '../assets/sponsors/Key art Snow Blocks cr,Ilya Vdovyuk.jpg'
 import heartIcon from '../assets/blog/minecraftheart.png'
+import mcWorldIcon from '../assets/homepage/mcworld.webp'
 
 export function UpgradePage() {
   const isMobile = useIsMobile()
-  const { user, profile, hasPremiumPerks, signInWithDiscord } = useAuth()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { user, session, profile, hasPremiumPerks, signInWithDiscord, refreshProfile } = useAuth()
+  const { data: approvedServers = [], isLoading: loadingApprovedServers } = useUserServers(user?.id, 'approved')
   const [isProcessing, setIsProcessing] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
+  const [redeemedSponsorship, setRedeemedSponsorship] = useState<{
+    serverName: string
+    serverSlug?: string | null
+    durationDays: number
+  } | null>(null)
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false)
   const [countdown, setCountdown] = useState(0)
   const cancelMutation = useCancelSubscriptionMutation()
   const [voucherCode, setVoucherCode] = useState('')
   const [isRedeeming, setIsRedeeming] = useState(false)
   const [isVoucherOpen, setIsVoucherOpen] = useState(false)
+  const [isSponsorVoucherOpen, setIsSponsorVoucherOpen] = useState(false)
+  const [sponsorVoucherCode, setSponsorVoucherCode] = useState('')
+  const [isCheckingSponsorVoucher, setIsCheckingSponsorVoucher] = useState(false)
+  const [verifiedSponsorVoucher, setVerifiedSponsorVoucher] = useState<{
+    code: string
+    durationDays: number
+  } | null>(null)
+  const [isRedeemingSponsorVoucher, setIsRedeemingSponsorVoucher] = useState(false)
+  const [sponsorRedeemProgress, setSponsorRedeemProgress] = useState(0)
+  const [voucherCooldownSeconds, setVoucherCooldownSeconds] = useState(0)
   const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(null)
+  const MAX_VOUCHER_CODE_LENGTH = 64
+
+  useEffect(() => {
+    if (voucherCooldownSeconds <= 0) return
+    const timer = setInterval(() => {
+      setVoucherCooldownSeconds((prev) => (prev <= 1 ? 0 : prev - 1))
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [voucherCooldownSeconds])
+
+  const invokeRedeemVoucher = async (payload: {
+    code: string
+    userId: string
+    voucherType: 'explorer+' | 'sponsorship'
+    serverId?: string
+  }) => {
+    if (!session?.access_token) {
+      throw new Error('Unauthorized: Please log in to redeem a voucher')
+    }
+
+    const apiKey =
+      import.meta.env.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY ||
+      import.meta.env.VITE_SUPABASE_ANON_KEY ||
+      ''
+
+    const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/redeem-voucher`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.access_token}`,
+        ...(apiKey ? { apikey: apiKey } : {}),
+      },
+      body: JSON.stringify({
+        ...payload,
+        action: 'redeem',
+      }),
+    })
+
+    const result = await response.json()
+    if (!response.ok || !result?.success) {
+      if (result?.retryAfterSeconds && result.retryAfterSeconds > 0) {
+        setVoucherCooldownSeconds(result.retryAfterSeconds)
+      }
+      throw new Error(result?.error || 'Failed to redeem voucher')
+    }
+
+    return result as {
+      success: boolean
+      serverName?: string
+      serverSlug?: string | null
+      durationDays?: number
+    }
+  }
 
   const handleRedeemVoucher = async () => {
-    if (!voucherCode.trim()) {
+    if (!user || !session?.access_token) {
+      signInWithDiscord('/upgrade')
+      return
+    }
+    if (voucherCooldownSeconds > 0) {
+      toast.error('Please wait', {
+        description: `Too many failed attempts. Try again in ${voucherCooldownSeconds}s.`
+      })
+      return
+    }
+    const trimmedCode = voucherCode.trim()
+    if (!trimmedCode) {
       toast.error('Please enter a voucher code')
+      return
+    }
+    if (trimmedCode.length > MAX_VOUCHER_CODE_LENGTH) {
+      toast.error(`Voucher code cannot exceed ${MAX_VOUCHER_CODE_LENGTH} characters`)
       return
     }
 
     setIsRedeeming(true)
     try {
-      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/redeem-voucher`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`
-        },
-        body: JSON.stringify({
-          code: voucherCode.trim(),
-          userId: user?.id
-        })
+      const { data: checkData, error: checkError } = await supabase.rpc('check_voucher', {
+        p_code: trimmedCode,
+        p_expected_type: 'explorer+',
+      })
+      if (checkError) {
+        throw new Error(checkError.message || 'Invalid or expired code.')
+      }
+      const checkResult = checkData as {
+        success?: boolean
+        error?: string
+        retryAfterSeconds?: number | null
+      } | null
+      if (!checkResult?.success) {
+        if (checkResult?.retryAfterSeconds && checkResult.retryAfterSeconds > 0) {
+          setVoucherCooldownSeconds(checkResult.retryAfterSeconds)
+        }
+        throw new Error(checkResult?.error || 'Invalid or expired code.')
+      }
+
+      await invokeRedeemVoucher({
+        code: trimmedCode,
+        userId: user.id,
+        voucherType: 'explorer+',
       })
 
-      const result = await response.json()
-      
-      if (result.success) {
-        toast.success('Voucher Redeemed!', {
-          description: 'Your Explorer+ benefits are now active.'
-        })
-        setIsSuccess(true)
-      } else {
-        throw new Error(result.error || 'Failed to redeem voucher')
-      }
+      await refreshProfile()
+      toast.success('Voucher Redeemed!', {
+        description: 'Your Explorer+ benefits are now active.'
+      })
+      setRedeemedSponsorship(null)
+      setIsSuccess(true)
     } catch (err: any) {
       console.error("Voucher Redemption Error", err)
       toast.error('Redemption Failed', {
@@ -68,6 +170,138 @@ export function UpgradePage() {
       })
     } finally {
       setIsRedeeming(false)
+    }
+  }
+
+  const handleCheckSponsorVoucher = async () => {
+    if (!user || !session?.access_token) {
+      signInWithDiscord('/upgrade')
+      return
+    }
+    if (voucherCooldownSeconds > 0) {
+      toast.error('Please wait', {
+        description: `Too many failed attempts. Try again in ${voucherCooldownSeconds}s.`,
+      })
+      return
+    }
+    const trimmedCode = sponsorVoucherCode.trim()
+    if (!trimmedCode) {
+      toast.error('Please enter a voucher code')
+      return
+    }
+    if (trimmedCode.length > MAX_VOUCHER_CODE_LENGTH) {
+      toast.error(`Voucher code cannot exceed ${MAX_VOUCHER_CODE_LENGTH} characters`)
+      return
+    }
+
+    setIsCheckingSponsorVoucher(true)
+    try {
+      const { data, error } = await supabase.rpc('check_voucher', {
+        p_code: trimmedCode,
+        p_expected_type: 'sponsorship',
+      })
+
+      if (error) {
+        throw new Error(error.message || 'Invalid or expired code.')
+      }
+
+      const result = data as {
+        success?: boolean
+        error?: string
+        retryAfterSeconds?: number | null
+        code?: string
+        durationDays?: number
+      } | null
+
+      if (!result?.success) {
+        if (result?.retryAfterSeconds && result.retryAfterSeconds > 0) {
+          setVoucherCooldownSeconds(result.retryAfterSeconds)
+        }
+        throw new Error(result?.error || 'Invalid or expired code.')
+      }
+
+      setVerifiedSponsorVoucher({
+        code: result.code || trimmedCode.toUpperCase(),
+        durationDays: result.durationDays || 30,
+      })
+    } catch (err: unknown) {
+      console.error('Sponsorship Voucher Check Error', err)
+      const message = err instanceof Error ? err.message : 'Invalid or expired code.'
+      toast.error('Voucher Unavailable', {
+        description: message,
+      })
+    } finally {
+      setIsCheckingSponsorVoucher(false)
+    }
+  }
+
+  const handleConfirmSponsorVoucher = async (serverId: string) => {
+    if (!verifiedSponsorVoucher || !user || !session?.access_token) {
+      if (!user || !session?.access_token) {
+        signInWithDiscord('/upgrade')
+      }
+      return
+    }
+    if (voucherCooldownSeconds > 0) {
+      toast.error('Please wait', {
+        description: `Too many failed attempts. Try again in ${voucherCooldownSeconds}s.`,
+      })
+      return
+    }
+
+    setIsRedeemingSponsorVoucher(true)
+    setSponsorRedeemProgress(10)
+    const progressTimer = setInterval(() => {
+      setSponsorRedeemProgress((prev) => {
+        if (prev >= 75) return prev
+        return Math.min(75, prev + Math.max(1, Math.round((75 - prev) * 0.2)))
+      })
+    }, 200)
+    try {
+      const result = await invokeRedeemVoucher({
+        code: verifiedSponsorVoucher.code,
+        userId: user.id,
+        voucherType: 'sponsorship',
+        serverId,
+      })
+
+      clearInterval(progressTimer)
+      setSponsorRedeemProgress((prev) => Math.max(prev, 82))
+
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['sponsors'] }),
+        queryClient.invalidateQueries({ queryKey: ['userServers'] }),
+        queryClient.invalidateQueries({ queryKey: ['servers'] }),
+        queryClient.invalidateQueries({ queryKey: ['server'] }),
+      ])
+
+      setSponsorRedeemProgress(100)
+      await new Promise((resolve) => setTimeout(resolve, 300))
+
+      const durationDays = result.durationDays || verifiedSponsorVoucher.durationDays || 30
+      const serverName = result.serverName || 'Your server'
+      setVerifiedSponsorVoucher(null)
+      setSponsorVoucherCode('')
+      setIsSponsorVoucherOpen(false)
+      setRedeemedSponsorship({
+        serverName,
+        serverSlug: result.serverSlug,
+        durationDays,
+      })
+      setIsSuccess(true)
+      toast.success('Sponsorship Slot Redeemed!', {
+        description: `${serverName} is now sponsored for ${durationDays} days.`,
+      })
+    } catch (err: unknown) {
+      console.error('Sponsorship Voucher Redemption Error', err)
+      const message = err instanceof Error ? err.message : 'Could not redeem sponsorship voucher.'
+      toast.error('Redemption Failed', {
+        description: message,
+      })
+    } finally {
+      clearInterval(progressTimer)
+      setIsRedeemingSponsorVoucher(false)
+      setSponsorRedeemProgress(0)
     }
   }
 
@@ -171,17 +405,48 @@ export function UpgradePage() {
             <div className="w-16 h-16 md:w-24 md:h-24 flex items-center justify-center mx-auto mb-6">
               <img src={successGif} alt="Success" className="w-full h-full object-contain" />
             </div>
-            <h1 className="font-pixel text-xl md:text-2xl text-white mb-4 uppercase drop-shadow-lg">Payment Successful!</h1>
-            <p className="text-zinc-300 font-headline text-xs md:text-sm mb-8 max-w-md mx-auto drop-shadow-md leading-relaxed">
-              Welcome to <span className="text-amber-400 font-bold italic">Explorer+</span>! Your benefits are now active. 
-              It may take a few minutes for your role to update site-wide.
-            </p>
-            <button 
-              onClick={() => window.location.href = '/dashboard'}
-              className="bg-realm-green text-zinc-950 px-6 md:px-8 py-3 rounded-lg font-headline font-bold text-[10px] md:text-sm uppercase tracking-widest hover:bg-realm-green/80 transition-all shadow-xl"
-            >
-              Go to Dashboard
-            </button>
+            {redeemedSponsorship ? (
+              <>
+                <h1 className="font-pixel text-xl md:text-2xl text-white mb-4 uppercase drop-shadow-lg">Sponsorship Redeemed!</h1>
+                <p className="text-zinc-300 font-headline text-xs md:text-sm mb-8 max-w-md mx-auto drop-shadow-md leading-relaxed">
+                  <span className="text-realm-green font-bold">{redeemedSponsorship.serverName}</span> is now sponsored for{' '}
+                  <span className="text-white font-bold">{redeemedSponsorship.durationDays} days</span>! It is now featured in the Sponsors section at the top of the directory page.
+                </p>
+                <MinecraftActionButton
+                  label="View Directory"
+                  onClick={() =>
+                    navigate('/servers', {
+                      state: {
+                        showSponsorColorToast: true,
+                        sponsorServerSlug: redeemedSponsorship.serverSlug,
+                      },
+                    })
+                  }
+                  leftIcon={
+                    <img
+                      src={mcWorldIcon}
+                      alt=""
+                      className="w-3.5 h-3.5 object-contain shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
+                    />
+                  }
+                />
+              </>
+            ) : (
+              <>
+                <h1 className="font-pixel text-xl md:text-2xl text-white mb-4 uppercase drop-shadow-lg">Payment Successful!</h1>
+                <p className="text-zinc-300 font-headline text-xs md:text-sm mb-8 max-w-md mx-auto drop-shadow-md leading-relaxed">
+                  Welcome to <span className="text-realm-green font-bold italic">Explorer+</span>! Your benefits are now active. 
+                  It may take a few minutes for your role to update site-wide.
+                </p>
+                <MinecraftActionButton
+                  label="Go to Dashboard"
+                  onClick={() => { window.location.href = '/dashboard' }}
+                  leftIcon={
+                    <span className="material-symbols-outlined text-[13px] text-white">dashboard</span>
+                  }
+                />
+              </>
+            )}
           </div>
         </motion.div>
       </AnimatedPage>
@@ -448,17 +713,18 @@ export function UpgradePage() {
                                 <input 
                                   type="text" 
                                   placeholder="ENTER CODE"
+                                  maxLength={MAX_VOUCHER_CODE_LENGTH}
                                   value={voucherCode}
                                   onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
                                   className="w-full sm:flex-1 bg-zinc-900 border-2 border-[#101010] px-3 py-2 text-white font-pixel text-[10px] focus:border-amber-400/50 outline-none transition-all placeholder:text-zinc-700 text-center sm:text-left"
                                 />
                                 <button 
                                   onClick={handleRedeemVoucher}
-                                  disabled={isRedeeming || !voucherCode.trim()}
+                                  disabled={isRedeeming || !voucherCode.trim() || voucherCooldownSeconds > 0}
                                   className="w-full sm:w-auto bg-zinc-800 text-white px-6 py-2 border-2 border-[#101010] font-pixel text-[8px] uppercase hover:bg-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all relative"
                                 >
                                   <div className="absolute inset-0 border-t border-l border-white/10 pointer-events-none" />
-                                  {isRedeeming ? '...' : 'Redeem'}
+                                  {isRedeeming ? '...' : voucherCooldownSeconds > 0 ? `${voucherCooldownSeconds}s` : 'Redeem'}
                                 </button>
                               </div>
                             </div>
@@ -619,6 +885,80 @@ export function UpgradePage() {
                     Sponsor Listing
                     <ArrowUp className="w-3.5 h-3.5 rotate-45" />
                   </button>
+
+                  {/* Sponsorship Voucher Section */}
+                  <div className="relative w-full mt-5">
+                    <button
+                      type="button"
+                      onClick={() => setIsSponsorVoucherOpen(!isSponsorVoucherOpen)}
+                      className="flex items-center gap-2 mx-auto text-zinc-500 hover:text-[#5ce1e6] transition-colors group/svbtn"
+                    >
+                      <Ticket className={`w-3 h-3 ${isSponsorVoucherOpen ? 'text-[#5ce1e6]' : 'text-zinc-600 group-hover/svbtn:text-[#5ce1e6]'}`} />
+                      <span className="font-pixel text-[8px] uppercase tracking-widest">
+                        {isSponsorVoucherOpen ? 'Close Voucher' : 'Have a voucher?'}
+                      </span>
+                      <ChevronDown className={`w-3 h-3 transition-transform duration-300 ${isSponsorVoucherOpen ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    <AnimatePresence>
+                      {isSponsorVoucherOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0, marginTop: 0 }}
+                          animate={{ height: 'auto', opacity: 1, marginTop: 16 }}
+                          exit={{ height: 0, opacity: 0, marginTop: 0 }}
+                          className="overflow-hidden w-full text-left"
+                        >
+                          <div className="bg-zinc-950/60 border-2 border-[#101010] p-4 relative">
+                            <div className="absolute inset-0 border-t border-l border-white/5 pointer-events-none" />
+                            {!user ? (
+                              <div className="flex flex-col items-center gap-3 text-center">
+                                <p className="text-zinc-400 font-headline text-xs">
+                                  Log in with Discord to redeem a sponsorship voucher on one of your approved listings.
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => signInWithDiscord('/upgrade')}
+                                  className="w-full sm:w-auto bg-zinc-800 text-white px-6 py-2.5 border-2 border-[#101010] font-pixel text-[8px] uppercase tracking-widest hover:bg-zinc-700 transition-all"
+                                >
+                                  Login to Redeem
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="flex flex-col sm:flex-row gap-2">
+                                <input
+                                  type="text"
+                                  placeholder="ENTER CODE"
+                                  maxLength={MAX_VOUCHER_CODE_LENGTH}
+                                  value={sponsorVoucherCode}
+                                  onChange={(e) => setSponsorVoucherCode(e.target.value.toUpperCase())}
+                                  onKeyDown={(e) => {
+                                    if (
+                                      e.key === 'Enter' &&
+                                      sponsorVoucherCode.trim() &&
+                                      !isCheckingSponsorVoucher &&
+                                      voucherCooldownSeconds <= 0
+                                    ) {
+                                      handleCheckSponsorVoucher()
+                                    }
+                                  }}
+                                  className="w-full sm:flex-1 bg-zinc-900 border-2 border-[#101010] px-3 py-2 text-white font-pixel text-[10px] focus:border-[#5ce1e6]/50 outline-none transition-all placeholder:text-zinc-700 text-center sm:text-left"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={handleCheckSponsorVoucher}
+                                  disabled={isCheckingSponsorVoucher || !sponsorVoucherCode.trim() || voucherCooldownSeconds > 0}
+                                  className="w-full sm:w-auto bg-zinc-800 text-white px-6 py-2 border-2 border-[#101010] font-pixel text-[8px] uppercase hover:bg-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all relative"
+                                >
+                                  <div className="absolute inset-0 border-t border-l border-white/10 pointer-events-none" />
+                                  {isCheckingSponsorVoucher ? '...' : voucherCooldownSeconds > 0 ? `${voucherCooldownSeconds}s` : 'Redeem'}
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 </div>
               </div>
             </div>
@@ -725,6 +1065,22 @@ export function UpgradePage() {
       isDangerous={true}
       variant="pixel"
       isLoading={cancelMutation.isPending}
+    />
+
+    <SponsorshipServerModal
+      isOpen={Boolean(verifiedSponsorVoucher)}
+      onClose={() => {
+        if (!isRedeemingSponsorVoucher) {
+          setVerifiedSponsorVoucher(null)
+        }
+      }}
+      onConfirm={handleConfirmSponsorVoucher}
+      servers={approvedServers}
+      isLoadingServers={loadingApprovedServers}
+      isRedeeming={isRedeemingSponsorVoucher}
+      redeemProgress={sponsorRedeemProgress}
+      voucherCode={verifiedSponsorVoucher?.code || ''}
+      durationDays={verifiedSponsorVoucher?.durationDays || 30}
     />
     </>
 

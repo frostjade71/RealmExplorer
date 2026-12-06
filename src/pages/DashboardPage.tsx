@@ -1,15 +1,17 @@
-import { useState, useEffect, lazy, Suspense } from 'react'
+import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { toast } from 'sonner'
 import { createPortal } from 'react-dom'
 import { useIsMobile } from '../hooks/useMediaQuery'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { useQueryClient } from '@tanstack/react-query'
 import { useUserServers, useUserProjects, useSavedProjects, useSavedServers } from '../hooks/queries'
 import { useDeleteServerMutation, useDeleteProjectMutation, useToggleProjectSaveMutation, useToggleServerSaveMutation } from '../hooks/mutations'
 import { EmptyState, LoadingSpinner } from '../components/FeedbackStates'
 import { DirectoryServerCard } from '../components/DirectoryServerCard'
 import { ProjectCard } from '../components/ProjectCard'
 import { SponsorServerCard } from '../components/SponsorServerCard'
+import { MinecraftActionButton } from '../components/MinecraftActionButton'
 import { Pencil, Trash2, Check, Palette, Server as ServerIcon, Folder, Bookmark, BookmarkMinus } from 'lucide-react'
 import { AnimatedPage } from '../components/AnimatedPage'
 import { FramerIn } from '../components/FramerIn'
@@ -21,24 +23,24 @@ import diamondIcon from '../assets/category/16469-diamond.png'
 import snowBlocksBg from '../assets/sponsors/Key art Snow Blocks cr,Ilya Vdovyuk.jpg'
 import heartIcon from '../assets/blog/minecraftheart.png'
 import { supabase } from '../lib/supabase'
+import { slugify } from '../lib/urlUtils'
+import { SPONSOR_BORDER_THEMES, getSponsorBorderTheme } from '../lib/sponsorThemes'
 import type { Server } from '../types'
 import directoryHero from '../assets/hero/directoryhero.jpg'
 import mcWorldIcon from '../assets/homepage/mcworld.webp'
 
 const successGif = '/upgrades/4364-verification-icon.gif'
 
-const SPONSOR_COLOR_OPTIONS = [
-  { id: 'diamond', label: 'Diamond', preview: 'bg-gradient-to-r from-cyan-400 to-teal-400' },
-  { id: 'royal_blue', label: 'Royal Blue', preview: 'bg-gradient-to-r from-blue-500 to-indigo-500' },
-  { id: 'emerald', label: 'Emerald Green', preview: 'bg-gradient-to-r from-emerald-500 to-green-400' },
-  { id: 'dandelion', label: 'Yellow Dandelion', preview: 'bg-gradient-to-r from-yellow-400 to-amber-400' },
-  { id: 'white', label: 'Pure White', preview: 'bg-gradient-to-r from-zinc-300 to-white' },
-]
-
-function SponsorSettingsItem({ server, onRefetch }: { server: Server, onRefetch: () => void }) {
-  const [isOpen, setIsOpen] = useState(false)
+function SponsorSettingsItem({ server, onRefetch, defaultOpen = false }: { server: Server, onRefetch: () => void, defaultOpen?: boolean }) {
+  const queryClient = useQueryClient()
+  const [isOpen, setIsOpen] = useState(defaultOpen)
   const [selectedColor, setSelectedColor] = useState(server.sponsor_border_color || 'diamond')
   const [isSaving, setIsSaving] = useState(false)
+  const previewTheme = getSponsorBorderTheme(selectedColor)
+
+  useEffect(() => {
+    if (defaultOpen) setIsOpen(true)
+  }, [defaultOpen])
 
   const handleSave = async () => {
     setIsSaving(true)
@@ -49,8 +51,20 @@ function SponsorSettingsItem({ server, onRefetch }: { server: Server, onRefetch:
         .eq('id', server.id)
       
       if (error) throw error
+
+      queryClient.setQueryData<Server[]>(['sponsors'], (old) =>
+        old?.map((s) => (s.id === server.id ? { ...s, sponsor_border_color: selectedColor } : s))
+      )
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['sponsors'] }),
+        queryClient.invalidateQueries({ queryKey: ['servers'] }),
+        queryClient.invalidateQueries({ queryKey: ['server'] }),
+        queryClient.invalidateQueries({ queryKey: ['userServers'] }),
+        queryClient.invalidateQueries({ queryKey: ['savedServers'] }),
+      ])
+
       toast.success('Border color updated!', {
-        description: `${server.name} now uses the ${SPONSOR_COLOR_OPTIONS.find(c => c.id === selectedColor)?.label} theme.`
+        description: `${server.name} now uses the ${previewTheme.label} theme.`
       })
       onRefetch()
     } catch (err: any) {
@@ -61,32 +75,43 @@ function SponsorSettingsItem({ server, onRefetch }: { server: Server, onRefetch:
   }
 
   return (
-    <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl overflow-hidden">
+    <div className="bg-[#313233] border-4 border-[#101010] shadow-[6px_6px_0_rgba(0,0,0,0.45)] relative overflow-hidden">
+      <div className="absolute inset-0 border-t-2 border-l-2 border-white/10 pointer-events-none z-10" />
+      <div className="absolute inset-0 border-b-2 border-r-2 border-black/40 pointer-events-none z-10" />
+
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center gap-4 p-4 hover:bg-zinc-800/30 transition-colors text-left"
+        className="w-full flex items-center gap-3.5 sm:gap-4 p-4 hover:bg-white/[0.03] active:bg-black/10 transition-colors text-left relative z-0"
       >
-        <div className="w-10 h-10 rounded-lg overflow-hidden bg-zinc-800 flex-shrink-0 border border-zinc-700">
+        <div className="w-11 h-11 bg-zinc-900 border-2 border-[#101010] shadow-[2px_2px_0_rgba(0,0,0,0.45)] overflow-hidden shrink-0">
           {server.icon_url ? (
             <img src={server.icon_url} alt="" className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-zinc-500 font-pixel text-[8px]">
+            <div className="w-full h-full flex items-center justify-center text-zinc-400 font-pixel text-[8px]">
               {server.name.substring(0, 2).toUpperCase()}
             </div>
           )}
         </div>
+
         <div className="flex-1 min-w-0">
-          <h3 className="font-pixel text-[10px] md:text-xs text-white truncate">{server.name}</h3>
-          <p className="text-zinc-500 font-headline text-[9px]">
+          <h3 className="font-pixel text-[10px] md:text-xs text-white truncate drop-shadow-[1px_1px_0_rgba(0,0,0,0.8)]">
+            {server.name}
+          </h3>
+          <p className="text-zinc-400 font-headline text-[10px] mt-1">
             Sponsored until {new Date(server.sponsored_until!).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
           </p>
         </div>
-        <motion.div
-          animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={{ duration: 0.2 }}
-        >
-          <span className="material-symbols-outlined text-zinc-500 text-lg">expand_more</span>
-        </motion.div>
+
+        <div className="w-7 h-7 bg-[#2b2b2b] border-2 border-t-white/20 border-l-white/20 border-b-black/90 border-r-black/90 shadow-[2px_2px_0_rgba(0,0,0,0.4)] flex items-center justify-center shrink-0">
+          <motion.div
+            animate={{ rotate: isOpen ? 180 : 0 }}
+            transition={{ duration: 0.2 }}
+            className="flex items-center justify-center"
+          >
+            <span className="material-symbols-outlined text-zinc-300 text-base leading-none">expand_more</span>
+          </motion.div>
+        </div>
       </button>
 
       <AnimatePresence>
@@ -98,42 +123,65 @@ function SponsorSettingsItem({ server, onRefetch }: { server: Server, onRefetch:
             transition={{ duration: 0.25, ease: 'easeInOut' }}
             className="overflow-hidden"
           >
-            <div className="px-4 pb-5 pt-4 border-t border-zinc-800/50">
-              <div className="flex items-center gap-1.5 mb-3 mt-1">
-                <Palette className="w-3.5 h-3.5 text-zinc-500" />
-                <p className="font-pixel text-[8px] text-zinc-400 uppercase tracking-wider">Change Border Color</p>
-              </div>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 mb-4">
-                {SPONSOR_COLOR_OPTIONS.map(color => (
-                  <button
-                    key={color.id}
-                    onClick={() => setSelectedColor(color.id)}
-                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border-2 transition-all ${
-                      selectedColor === color.id
-                        ? 'border-white/40 bg-zinc-800/80'
-                        : 'border-zinc-800 bg-zinc-900/50 hover:border-zinc-700'
-                    }`}
-                  >
-                    <div className={`w-5 h-5 rounded-full ${color.preview} flex-shrink-0`} />
-                    <span className="font-headline text-[10px] text-zinc-300 whitespace-nowrap">{color.label}</span>
-                    {selectedColor === color.id && (
-                      <Check className="w-3 h-3 text-realm-green ml-auto flex-shrink-0" />
-                    )}
-                  </button>
-                ))}
+            <div className="bg-zinc-950/60 border-t-4 border-[#101010] px-4 pb-5 pt-4 relative">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2 mb-3.5 mt-0.5">
+                <div className="flex items-center gap-2">
+                  <Palette className="w-3.5 h-3.5 text-realm-green shrink-0" />
+                  <p className="font-pixel text-[8px] sm:text-[9px] text-zinc-200 uppercase tracking-wider">
+                    Change Card Border Color
+                  </p>
+                </div>
+                <span className="font-headline text-[10px] text-zinc-400">
+                  Selected: <span className={`${previewTheme.accent} font-bold`}>{previewTheme.label}</span>
+                </span>
               </div>
 
-              <div className="flex justify-end mt-4">
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-5">
+                {SPONSOR_BORDER_THEMES.map((color) => {
+                  const isSelected = selectedColor === color.id
+                  return (
+                    <button
+                      key={color.id}
+                      type="button"
+                      onClick={() => setSelectedColor(color.id)}
+                      className={`flex items-center gap-2 p-2 rounded-none border-2 text-left transition-all active:translate-y-0.5 active:shadow-none ${
+                        isSelected
+                          ? 'bg-[#206324]/30 border-t-[#6be377] border-l-[#6be377] border-b-[#101010] border-r-[#101010] text-white shadow-[2px_2px_0_rgba(0,0,0,0.5)]'
+                          : 'bg-[#2b2b2b] hover:bg-[#383838] border-t-white/20 border-l-white/20 border-b-black/90 border-r-black/90 text-zinc-300 shadow-[2px_2px_0_rgba(0,0,0,0.4)]'
+                      }`}
+                    >
+                      <div
+                        className={`w-4 h-4 sm:w-5 sm:h-5 rounded-none ${color.swatchBg} border border-[#101010] shadow-[inset_1px_1px_0_rgba(255,255,255,0.35),inset_-1px_-1px_0_rgba(0,0,0,0.35)] shrink-0`}
+                      />
+                      <span className="font-headline font-bold text-[10px] sm:text-[11px] truncate">
+                        {color.label}
+                      </span>
+                      {isSelected && (
+                        <Check className="w-3 h-3 text-realm-green ml-auto shrink-0" />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-3 border-t border-white/5">
+                <Link
+                  to={`/server/${server.slug || slugify(server.name)}`}
+                  className="bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-2 border-t-white/25 border-l-white/25 border-b-black/90 border-r-black/90 text-zinc-200 px-3.5 py-2 rounded-none font-pixel uppercase tracking-wider text-[8px] sm:text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-0.5 active:shadow-none inline-flex items-center justify-center gap-1.5 transition-all"
+                >
+                  <span>View Listing</span>
+                  <span className="material-symbols-outlined text-[12px] text-zinc-300">arrow_forward</span>
+                </Link>
+
+                <button
+                  type="button"
                   onClick={handleSave}
                   disabled={isSaving || selectedColor === (server.sponsor_border_color || 'diamond')}
-                  className="w-full sm:w-auto px-6 py-2 bg-realm-green text-[#002202] font-pixel text-[9px] uppercase tracking-wider rounded-lg hover:bg-[#85fc7e] transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-realm-green/20"
+                  className="bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-2 border-t-[#6be377]/50 border-l-[#6be377]/50 border-b-black/90 border-r-black/90 text-white px-4 py-2 rounded-none font-pixel uppercase tracking-wider text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#206324] inline-flex items-center justify-center gap-1.5 transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
                 >
-                  {isSaving ? 'Saving...' : 'Save'}
-                </motion.button>
+                  <Check className="w-3 h-3 text-white" />
+                  <span>{isSaving ? 'Saving...' : 'Save Color'}</span>
+                </button>
               </div>
             </div>
           </motion.div>
@@ -147,10 +195,14 @@ function SponsorSettingsItem({ server, onRefetch }: { server: Server, onRefetch:
 export function DashboardPage() {
   const isMobile = useIsMobile()
   const { user, profile, hasPremiumPerks, isAdmin } = useAuth()
+  const queryClient = useQueryClient()
+  const location = useLocation()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const actionParam = searchParams.get('action')
   const tabParam = searchParams.get('tab')
+  const targetSponsorSlug = (location.state as { sponsorServerSlug?: string | null } | null)?.sponsorServerSlug ?? null
+  const lastScrolledHashRef = useRef<string | null>(null)
   const [activeTab, setActiveTab] = useState<'servers' | 'projects' | 'saved'>(
     (tabParam as 'servers' | 'projects' | 'saved') || 'servers'
   )
@@ -208,6 +260,7 @@ export function DashboardPage() {
 
   // Sponsoring states
   const [selectedSponsorServerId, setSelectedSponsorServerId] = useState('')
+  const [sponsoredServerName, setSponsoredServerName] = useState('')
   const [isSponsorProcessing, setIsSponsorProcessing] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const approvedServers = servers.filter(s => s.status === 'approved')
@@ -224,18 +277,30 @@ export function DashboardPage() {
     }
   }, [deleteId, isRoleModalOpen])
 
-  // Handle hash scrolling for #sponsor
+  // Handle hash scrolling for #sponsor and #your-sponsors
   useEffect(() => {
-    if (window.location.hash === '#sponsor' && servers.length > 0 && activeTab === 'servers') {
-      const timer = setTimeout(() => {
-        const element = document.getElementById('sponsor-section')
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        }
-      }, 300)
-      return () => clearTimeout(timer)
+    const hash = location.hash
+    if (hash !== '#sponsor' && hash !== '#your-sponsors') {
+      lastScrolledHashRef.current = null
+      return
     }
-  }, [servers, activeTab])
+    if (activeTab !== 'servers') {
+      setActiveTab('servers')
+      return
+    }
+    if (loadingServers || loadingProjects || servers.length === 0) return
+    if (lastScrolledHashRef.current === hash) return
+
+    const targetId = hash === '#your-sponsors' ? 'your-sponsors-section' : 'sponsor-section'
+    const timer = setTimeout(() => {
+      const element = document.getElementById(targetId)
+      if (element) {
+        lastScrolledHashRef.current = hash
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [location.hash, servers, activeTab, loadingServers, loadingProjects])
 
   // Handle upload project action query param
   useEffect(() => {
@@ -290,14 +355,18 @@ export function DashboardPage() {
             </div>
             <h1 className="font-pixel text-xl md:text-2xl text-white mb-4 uppercase drop-shadow-lg">Payment Successful!</h1>
             <p className="text-zinc-300 font-headline text-xs md:text-sm mb-8 max-w-md mx-auto drop-shadow-md leading-relaxed">
-              Your server has been successfully sponsored! It is now featured in the Sponsors section at the top of the directory page. Thank you for your support!
+              <span className="text-realm-green font-bold">{sponsoredServerName || 'Your server'}</span> has been successfully sponsored! It is now featured in the Sponsors section at the top of the directory page. Thank you for your support!
             </p>
-            <button 
-              onClick={() => setIsSuccess(false)}
-              className="bg-realm-green text-zinc-950 px-6 md:px-8 py-3 rounded-lg font-headline font-bold text-[10px] md:text-sm uppercase tracking-widest hover:bg-realm-green/80 transition-all shadow-xl"
-            >
-              Go to Dashboard
-            </button>
+            <MinecraftActionButton
+              label="Go to Dashboard"
+              onClick={() => {
+                setSponsoredServerName('')
+                setIsSuccess(false)
+              }}
+              leftIcon={
+                <span className="material-symbols-outlined text-[13px] text-white">dashboard</span>
+              }
+            />
           </div>
         </motion.div>
       </AnimatedPage>
@@ -677,7 +746,7 @@ export function DashboardPage() {
         if (sponsoredServers.length === 0) return null
 
         return (
-          <div className="mt-12 border-t border-zinc-800 pt-10">
+          <div id="your-sponsors-section" className="mt-12 border-t border-zinc-800 pt-10 scroll-mt-24">
             <FramerIn delay={0.5}>
               <div className="mb-6 flex items-center gap-3">
                 <img src={diamondIcon} alt="" className="w-6 h-6 object-contain" />
@@ -686,9 +755,21 @@ export function DashboardPage() {
               </div>
 
               <div className="space-y-4">
-                {sponsoredServers.map(server => (
-                  <SponsorSettingsItem key={server.id} server={server} onRefetch={refetch} />
-                ))}
+                {sponsoredServers.map((server, index) => {
+                  const shouldAutoOpen =
+                    location.hash === '#your-sponsors' &&
+                    (targetSponsorSlug
+                      ? (server.slug || slugify(server.name)) === targetSponsorSlug
+                      : index === 0)
+                  return (
+                    <SponsorSettingsItem
+                      key={server.id}
+                      server={server}
+                      onRefetch={refetch}
+                      defaultOpen={shouldAutoOpen}
+                    />
+                  )
+                })}
               </div>
             </FramerIn>
           </div>
@@ -857,11 +938,19 @@ export function DashboardPage() {
                                   const result = await response.json();
                                   
                                   if (result.success) {
+                                    const sponsoredServer = approvedServers.find(s => s.id === selectedSponsorServerId);
+                                    setSponsoredServerName(sponsoredServer?.name || '');
                                     toast.success('Server Sponsored!', {
                                       description: 'Your server is now successfully sponsored for 30 days.'
                                     });
                                     setSelectedSponsorServerId('');
                                     setIsSuccess(true);
+                                    await Promise.all([
+                                      queryClient.invalidateQueries({ queryKey: ['sponsors'] }),
+                                      queryClient.invalidateQueries({ queryKey: ['servers'] }),
+                                      queryClient.invalidateQueries({ queryKey: ['server'] }),
+                                      queryClient.invalidateQueries({ queryKey: ['userServers'] }),
+                                    ]);
                                     refetch();
                                   } else {
                                     throw new Error(result.error || 'Failed to sponsor server');

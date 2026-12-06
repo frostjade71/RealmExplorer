@@ -82,7 +82,10 @@ export function AdminAuditLogsPage() {
         id: log.id,
         created_at: log.created_at,
         type: 'voucher',
-        display_amount: 'Voucher',
+        display_amount:
+          log.details?.voucher_type === 'sponsorship'
+            ? `Sponsorship (${log.details?.server_name || 'Server'})`
+            : 'Voucher',
         display_id: log.details?.voucher_code || 'VOUCHER-REDEEM',
         display_username: log.discord_username || 'Unknown',
         status: 'completed',

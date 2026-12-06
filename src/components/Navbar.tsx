@@ -6,6 +6,7 @@ import { Menu, LogOut, LayoutDashboard, Home, Calendar, Globe, Info, Trophy, Che
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion'
 import { NotificationDropdown } from './NotificationDropdown'
 import { DiscordAvatar } from './DiscordAvatar'
+import freezeOverImg from '../assets/headbar/freeze-over.png'
 const GoldIngot = '/upgrades/9515-mc-gold-ingot.png'
 const GoldGradient = '/upgrades/gold-minecraft-gradient.webp'
 
@@ -90,7 +91,21 @@ export function Navbar() {
   return (
     <>
       <nav className="fixed top-0 w-full z-50 bg-[#1A3D1A]/80 backdrop-blur-xl border-b border-white/5 shadow-xl shadow-green-900/10 transition-all">
-        <div className="flex justify-between items-center px-8 h-16 max-w-7xl mx-auto">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
+          <img
+            src={freezeOverImg}
+            alt=""
+            className="absolute top-0 left-0 h-full w-auto object-contain"
+            style={{ imageRendering: 'pixelated' }}
+          />
+          <img
+            src={freezeOverImg}
+            alt=""
+            className="absolute bottom-0 right-0 h-full w-auto object-contain rotate-180"
+            style={{ imageRendering: 'pixelated' }}
+          />
+        </div>
+        <div className="relative z-10 flex justify-between items-center px-8 h-16 max-w-7xl mx-auto">
           <Link to="/" className="flex items-center gap-4 group">
             <motion.div 
               whileHover={{ scale: 1.05 }}

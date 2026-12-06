@@ -488,11 +488,11 @@ export function HomePage() {
 
       <section className="pt-0 pb-8 md:pb-16 px-4 md:px-8 bg-[#0A0A0A]">
         <div className="max-w-7xl mx-auto flex flex-col items-center">
-          <FramerIn className="text-center mb-12 md:mb-16">
+          <FramerIn className="text-center mb-8 md:mb-16">
             <h2 className="font-pixel text-white text-xl md:text-2xl mb-2">Our Partners</h2>
             <div className="h-1 w-12 md:w-16 bg-primary-container mx-auto"></div>
           </FramerIn>
-          <FramerIn delay={0.2} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 md:auto-rows-fr gap-6 max-w-6xl mx-auto w-full">
+          <FramerIn delay={0.2} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 md:auto-rows-fr gap-4 md:gap-6 max-w-6xl mx-auto w-full">
             {[
               {
                 inviteCode: 'nVqt3z78Mw',
@@ -528,7 +528,8 @@ export function HomePage() {
                   inviteCode={partner.inviteCode}
                   title={partner.title}
                   websiteUrl={partner.websiteUrl}
-                  className={`w-full max-w-[350px] md:h-full justify-start ${partner.hoverBorder} transition-colors duration-300`}
+                  compactMobile
+                  className={`w-full max-w-[290px] sm:max-w-[320px] md:max-w-[350px] md:h-full justify-start ${partner.hoverBorder} transition-colors duration-300`}
                 />
               </div>
             ))}
