@@ -478,7 +478,7 @@ export function DashboardPage() {
                     setIsProjectModalOpen(true)
                   }
                 }}
-                className={`border-2 border-b-black/90 border-r-black/90 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-none font-pixel uppercase tracking-wider text-[8px] sm:text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${
+                className={`border-2 border-b-black/90 border-r-black/90 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-none font-press-start uppercase tracking-wider text-[8px] sm:text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${
                   hasReachedProjectLimit 
                     ? 'bg-[#1f1f1f] hover:bg-[#282828] active:bg-[#1a1a1a] border-t-white/10 border-l-white/10 text-zinc-500' 
                     : 'bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-t-white/30 border-l-white/30 text-zinc-200 hover:text-white'
@@ -506,7 +506,7 @@ export function DashboardPage() {
                     setIsRoleModalOpen(true)
                   }
                 }}
-                className={`border-2 border-b-black/90 border-r-black/90 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-none font-pixel uppercase tracking-wider text-[8px] sm:text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${
+                className={`border-2 border-b-black/90 border-r-black/90 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-none font-press-start uppercase tracking-wider text-[8px] sm:text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${
                   hasReachedLimit 
                     ? 'bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-t-white/20 border-l-white/20 text-zinc-400' 
                     : 'bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-t-[#6be377]/50 border-l-[#6be377]/50 text-white'

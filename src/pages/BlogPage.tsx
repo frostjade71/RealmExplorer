@@ -1,12 +1,12 @@
-import { BookOpen, ArrowRight, Rss } from 'lucide-react'
+import { BookOpen, ArrowRight, Rss, ChevronDown } from 'lucide-react'
 import { Link, useSearchParams, useLocation } from 'react-router-dom'
 import { AnimatedPage } from '../components/AnimatedPage'
 import { MetaTags } from '../components/MetaTags'
 import { FramerIn } from '../components/FramerIn'
 import { useBlogPosts } from '../hooks/queries'
 import { format } from 'date-fns'
-import { useState, useMemo, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { useState, useMemo, useEffect, useRef } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { BlogLikeButton } from '../components/BlogLikeButton'
 import { BlogViewCount } from '../components/BlogViewCount'
 import { useIsMobile } from '../hooks/useMediaQuery'
@@ -23,6 +23,18 @@ export function BlogPage() {
   const [activeCategory, setActiveCategory] = useState<typeof CATEGORIES[number]>(
     CATEGORIES.includes(initialCategory) ? initialCategory : 'All'
   )
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
   useEffect(() => {
     if (location.hash === '#feed') {
@@ -43,6 +55,7 @@ export function BlogPage() {
 
   const handleCategoryChange = (cat: typeof CATEGORIES[number]) => {
     setActiveCategory(cat)
+    setIsDropdownOpen(false)
     if (cat === 'All') {
       searchParams.delete('category')
     } else {
@@ -188,31 +201,73 @@ export function BlogPage() {
         )}
 
         {/* Filter Bar Anchor */}
-        <div id="feed" className="scroll-mt-20" />
+        <div id="feed" className="scroll-mt-2" />
         {/* Filter Bar */}
-        <div className="sticky top-20 z-40 py-4 -my-4 mb-8">
+        <div className="sticky top-0 z-40 mb-8 pt-2">
           <FramerIn>
-            <div className="flex flex-wrap items-center justify-center gap-3 md:gap-4 p-4 bg-[#313233]/80 backdrop-blur-xl border-t-2 border-l-2 border-white/10 border-b-2 border-r-2 border-black/60 shadow-xl shadow-black/20 rounded-xl">
-            {CATEGORIES.map((cat) => (
+            <div ref={dropdownRef} className="sm:hidden relative">
               <button
-                key={cat}
-                onClick={() => handleCategoryChange(cat)}
-                className={`px-4 md:px-6 py-2 md:py-3 font-pixel text-[8px] md:text-[10px] uppercase tracking-widest transition-all relative group ${
-                  activeCategory === cat
-                    ? 'bg-white text-zinc-950 shadow-[4px_4px_0px_rgba(0,0,0,0.4)] translate-y-[-2px]'
-                    : 'bg-zinc-900/50 text-white/40 hover:text-white border-2 border-white/5'
-                }`}
+                type="button"
+                onClick={() => setIsDropdownOpen(prev => !prev)}
+                className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-[#313233]/90 backdrop-blur-xl border-t-2 border-l-2 border-white/10 border-b-2 border-r-2 border-black/60 shadow-xl shadow-black/20 rounded-xl font-pixel text-[10px] uppercase tracking-widest text-white"
               >
-                {/* Minecraft hover highlight */}
-                {activeCategory !== cat && (
-                  <div className="absolute inset-x-0 top-0 h-0.5 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
-                {cat}
-                {activeCategory === cat && (
-                  <div className="absolute inset-0 border-t-2 border-l-2 border-white/30 pointer-events-none" />
-                )}
+                <span className="truncate">{activeCategory}</span>
+                <ChevronDown
+                  className={`w-4 h-4 text-realm-green shrink-0 transition-transform duration-200 ${
+                    isDropdownOpen ? 'rotate-180' : ''
+                  }`}
+                />
               </button>
-            ))}
+
+              <AnimatePresence>
+                {isDropdownOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.15, ease: 'easeOut' }}
+                    className="absolute left-0 right-0 mt-2 p-2 bg-[#242526]/95 backdrop-blur-xl border-t-2 border-l-2 border-white/10 border-b-2 border-r-2 border-black/60 shadow-2xl rounded-xl z-50 flex flex-col gap-1.5"
+                  >
+                    {CATEGORIES.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => handleCategoryChange(cat)}
+                        className={`w-full text-left px-4 py-2.5 font-pixel text-[10px] uppercase tracking-widest transition-all relative rounded-lg ${
+                          activeCategory === cat
+                            ? 'bg-white text-zinc-950 shadow-[3px_3px_0px_rgba(0,0,0,0.4)]'
+                            : 'text-white/60 hover:text-white hover:bg-white/5'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <div className="hidden sm:flex flex-wrap items-center justify-center gap-3 md:gap-4 p-3 md:p-4 bg-[#313233]/80 backdrop-blur-xl border-t-2 border-l-2 border-white/10 border-b-2 border-r-2 border-black/60 shadow-xl shadow-black/20 rounded-xl">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => handleCategoryChange(cat)}
+                  className={`px-4 md:px-6 py-2 md:py-3 font-pixel text-[8px] md:text-[10px] uppercase tracking-widest transition-all relative group ${
+                    activeCategory === cat
+                      ? 'bg-white text-zinc-950 shadow-[4px_4px_0px_rgba(0,0,0,0.4)] translate-y-[-2px]'
+                      : 'bg-zinc-900/50 text-white/40 hover:text-white border-2 border-white/5'
+                  }`}
+                >
+                  {/* Minecraft hover highlight */}
+                  {activeCategory !== cat && (
+                    <div className="absolute inset-x-0 top-0 h-0.5 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  )}
+                  {cat}
+                  {activeCategory === cat && (
+                    <div className="absolute inset-0 border-t-2 border-l-2 border-white/30 pointer-events-none" />
+                  )}
+                </button>
+              ))}
             </div>
           </FramerIn>
         </div>

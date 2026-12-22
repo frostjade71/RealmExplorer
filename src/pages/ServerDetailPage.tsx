@@ -8,7 +8,7 @@ import { useVoteMutation, useSubmitRatingMutation, useSubmitReportMutation, useD
 import { LoadingSpinner, TopLoadingBar } from '../components/FeedbackStates'
 import errorImage from '../assets/error/teto-but-re.webp'
 import { CategoryBadge } from '../components/CategoryBadge'
-import { Globe, Copy, CheckCircle, ArrowUpSquare, Star, ExternalLink, Calendar, Clock, Flag, Mail, ChevronLeft, ChevronRight, Activity, Users, Trophy, Gift, Info, RefreshCw, Share2, FileText, TrendingUp, Crown, Eye, Bookmark, MoreVertical, Maximize2, Pencil } from 'lucide-react'
+import { Globe, Copy, CheckCircle, ArrowUpSquare, Star, ExternalLink, Calendar, Clock, Flag, Mail, ChevronLeft, ChevronRight, Activity, Users, Trophy, Gift, Info, RefreshCw, Share2, FileText, TrendingUp, Medal, ThumbsUp, Eye, Bookmark, MoreVertical, Maximize2, Pencil } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { SiDiscord, SiTiktok, SiInstagram, SiYoutube, SiFacebook, SiTwitch, SiGithub, SiX, SiPatreon, SiKofi } from 'react-icons/si'
 import { AnimatedPage } from '../components/AnimatedPage'
@@ -19,6 +19,7 @@ import { Suspense, lazy } from 'react'
 import { toStaticDiscordUrl } from '../components/DiscordAvatar'
 
 const VoteTimer = lazy(() => import('../components/VoteTimer').then(module => ({ default: module.VoteTimer })))
+const VoteSuccessModal = lazy(() => import('../components/VoteSuccessModal').then(module => ({ default: module.VoteSuccessModal })))
 const RatingModal = lazy(() => import('../components/RatingModal').then(module => ({ default: module.RatingModal })))
 const ReportModal = lazy(() => import('../components/ReportModal').then(module => ({ default: module.ReportModal })))
 const GalleryModal = lazy(() => import('../components/GalleryModal').then(module => ({ default: module.GalleryModal })))
@@ -30,6 +31,11 @@ import { useIsMobile } from '../hooks/useMediaQuery'
 // Type Icons
 import serverTypeIcon from '../assets/category/gif/6128-minecraft.gif'
 import realmTypeIcon from '../assets/category/gif/9677-minecraftnetherportalblock (2).gif'
+
+// Leaderboard Podium Icons
+import firstPlaceIcon from '../assets/leaderboards/5336-1st.png'
+import secondPlaceIcon from '../assets/leaderboards/6308-2nd.png'
+import thirdPlaceIcon from '../assets/leaderboards/4162-3rd.png'
 
 // Frames
 import goldFrame from '../assets/frames/gold-frame3.webp'
@@ -84,6 +90,7 @@ export function ServerDetailPage() {
   const [bedrockCopied, setBedrockCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isRatingModalOpen, setIsRatingModalOpen] = useState(false)
+  const [isVoteSuccessModalOpen, setIsVoteSuccessModalOpen] = useState(false)
   const [isReportModalOpen, setIsReportModalOpen] = useState(false)
   const [isGalleryModalOpen, setIsGalleryModalOpen] = useState(false)
   const [mcUsername, setMcUsername] = useState('')
@@ -282,11 +289,16 @@ export function ServerDetailPage() {
         onSuccess: () => {
           refetchServer()
           refetchVoteStatus()
+          setIsVoteSuccessModalOpen(true)
         },
         onError: (err: any) => {
           if (err.message === 'Already voted') {
             // This case should be mostly prevented by alreadyVoted check, but safety first
             setError("You've already voted for this server.")
+          } else if (err.message === 'Daily vote limit reached' || err.message?.toLowerCase().includes('daily limit')) {
+            toast.error('Daily Vote Limit Reached', {
+              description: 'You have reached your daily votes, please come back tomorrow'
+            })
           } else {
             setError("Submission failed. Please try again.")
           }
@@ -491,8 +503,8 @@ export function ServerDetailPage() {
       </FramerIn>
 
       {/* Header Info */}
-      <div className={`bg-zinc-950 rounded-b-xl p-5 md:p-8 mb-4 md:mb-4 flex flex-col md:flex-row gap-4 md:gap-6 items-start relative z-30 -mt-4 will-change-transform ${isPremium ? 'border-x-2 border-b-2 border-[#f2a929]' : 'border-x border-b border-zinc-800 shadow-xl'}`}>
-        <div className="relative -mt-10 md:-mt-12 z-10 flex-shrink-0">
+      <div className={`bg-zinc-950 rounded-b-xl px-5 pb-5 pt-3 md:px-8 md:pb-8 md:pt-4 mb-4 md:mb-4 flex flex-col md:flex-row gap-4 md:gap-6 items-start relative z-30 -mt-4 will-change-transform ${isPremium ? 'border-x-2 border-b-2 border-[#f2a929]' : 'border-x border-b border-zinc-800 shadow-xl'}`}>
+        <div className="relative -mt-8 md:-mt-8 z-10 flex-shrink-0">
           <div className={`w-20 h-20 md:w-24 md:h-24 bg-zinc-900 rounded-xl overflow-hidden border-4 ${isPremium ? 'border-transparent' : 'border-zinc-950'} shadow-lg will-change-transform relative z-10`}>
             {server.icon_url ? (
               <img src={server.icon_url} alt="Icon" fetchPriority="high" loading="eager" className="w-full h-full object-cover" />
@@ -513,7 +525,7 @@ export function ServerDetailPage() {
           )}
         </div>
         
-        <div className="flex-1 w-full pt-1 md:pt-2">
+        <div className="flex-1 w-full pt-0">
 
           <div className="flex flex-col md:flex-row justify-between items-start gap-2 md:gap-4">
             <div className="min-w-0 md:flex-1 w-full md:w-auto">
@@ -540,31 +552,31 @@ export function ServerDetailPage() {
                   </div>
                   <motion.button 
                     onClick={((activeIpType === 'java' && server.ip_or_code && server.ip_or_code !== 'None') || !server.bedrock_ip) ? handleCopyIp : handleCopyBedrockIp}
-                    className={`flex items-center justify-center sm:justify-start gap-2 bg-[#4EC44E] hover:bg-[#5cd45c] text-zinc-950 pl-4 md:pl-5 ${server.ip_or_code && server.ip_or_code !== 'None' && server.bedrock_ip ? 'pr-10 md:pr-12' : 'pr-4 md:pr-5'} py-2 md:py-2.5 rounded-md font-headline font-bold text-xs md:text-sm border-b-[4px] border-[#3da53d] active:border-b-0 active:border-t-[4px] active:border-t-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] w-full transition-colors relative group/ip`}
+                    className={`flex items-center justify-center sm:justify-start gap-2 bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-2 border-t-[#6be377]/50 border-l-[#6be377]/50 border-b-black/90 border-r-black/90 text-white pl-4 md:pl-5 ${server.ip_or_code && server.ip_or_code !== 'None' && server.bedrock_ip ? 'pr-10 md:pr-12' : 'pr-4 md:pr-5'} py-2 md:py-2.5 rounded-none font-mojangles uppercase tracking-wider text-[10px] md:text-xs shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none w-full transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] relative group/ip`}
                   >
                     {((activeIpType === 'java' && server.ip_or_code && server.ip_or_code !== 'None') || !server.bedrock_ip) ? (
                       <>
                         {copied ? (
                           <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
-                            <CheckCircle className="w-4 h-4 text-zinc-950" />
+                            <CheckCircle className="w-4 h-4 text-[#85fc7e]" />
                           </motion.div>
                         ) : (
-                          <Copy className="w-4 h-4" />
+                          <Copy className="w-4 h-4 text-white" />
                         )}
                         <span>{server.ip_or_code}</span>
-                        {server.port && server.port !== 25565 && <span className="text-zinc-700">:{server.port}</span>}
+                        {server.port && server.port !== 25565 && <span className="text-white/70">:{server.port}</span>}
                       </>
                     ) : (
                       <>
                         {bedrockCopied ? (
                           <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
-                            <CheckCircle className="w-4 h-4 text-zinc-950" />
+                            <CheckCircle className="w-4 h-4 text-[#85fc7e]" />
                           </motion.div>
                         ) : (
-                          <Copy className="w-4 h-4" />
+                          <Copy className="w-4 h-4 text-white" />
                         )}
                         <span>{server.bedrock_ip}</span>
-                        {server.bedrock_port && server.bedrock_port !== 19132 && <span className="text-zinc-700">:{server.bedrock_port}</span>}
+                        {server.bedrock_port && server.bedrock_port !== 19132 && <span className="text-white/70">:{server.bedrock_port}</span>}
                       </>
                     )}
 
@@ -575,11 +587,11 @@ export function ServerDetailPage() {
                           e.stopPropagation();
                           setActiveIpType(prev => prev === 'java' ? 'bedrock' : 'java');
                         }}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center justify-center p-1.5 md:p-2 hover:bg-black/10 rounded-md transition-colors"
+                        className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center justify-center p-1.5 md:p-2 hover:bg-white/10 rounded-none transition-colors"
                         title={`Switch to ${activeIpType === 'java' ? 'Bedrock' : 'Java'} IP`}
                       >
                         <motion.div animate={{ rotate: activeIpType === 'bedrock' ? 180 : 0 }} transition={{ duration: 0.3 }}>
-                          <RefreshCw className="w-4 h-4 md:w-5 md:h-5 text-zinc-800" />
+                          <RefreshCw className="w-4 h-4 md:w-5 md:h-5 text-white/80" />
                         </motion.div>
                       </div>
                     )}
@@ -603,9 +615,9 @@ export function ServerDetailPage() {
                       target={isExternalHttp ? "_blank" : undefined}
                       rel={isExternalHttp ? "noreferrer" : undefined}
                       onClick={isMinecraftDeepLink ? handleRealmConnectClick : undefined}
-                      className="flex items-center justify-center gap-2 bg-[#4EC44E] hover:bg-[#5cd45c] text-zinc-950 px-4 md:px-5 py-2 md:py-2.5 rounded-md font-headline font-bold text-xs md:text-sm border-b-[4px] border-[#3da53d] active:border-b-0 active:border-t-[4px] active:border-t-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] w-full transition-colors"
+                      className="flex items-center justify-center gap-2 bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-2 border-t-[#6be377]/50 border-l-[#6be377]/50 border-b-black/90 border-r-black/90 text-white px-4 md:px-5 py-2 md:py-2.5 rounded-none font-mojangles uppercase tracking-wider text-[10px] md:text-xs shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none w-full transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
                     >
-                      <ExternalLink className="w-4 h-4" />
+                      <ExternalLink className="w-4 h-4 text-white" />
                       {server.verify_discord ? 'Verify on Discord' : 'Connect'}
                     </motion.a>
                   </div>
@@ -693,9 +705,9 @@ export function ServerDetailPage() {
                       </motion.button>
                     </div>
                   ) : (
-                    <div className="flex flex-col gap-2 w-full md:w-auto mt-2 md:mt-0">
+                    <div className="flex flex-col gap-1.5 w-full md:w-auto mt-2 md:mt-0">
                       {/* Vote Title & Tooltip */}
-                      <div className="flex items-center gap-2 mb-2 ml-1">
+                      <div className="flex items-center gap-2 ml-1">
                         <span className="material-symbols-outlined text-sm text-realm-green">how_to_vote</span>
                         <span className="text-[10px] md:text-[11px] font-headline font-bold text-white uppercase tracking-widest">Vote for Server</span>
                         <div className="group relative">
@@ -724,7 +736,7 @@ export function ServerDetailPage() {
                           value={mcUsername}
                           onChange={(e) => setMcUsername(e.target.value)}
                           disabled={alreadyVoted || voteMutation.isPending || checkingVote || !isApproved}
-                          className="w-full bg-zinc-900/50 border border-zinc-800 rounded-md pl-11 md:pl-12 pr-3 h-10 md:h-11 text-xs md:text-sm font-headline text-white placeholder:text-zinc-600 focus:outline-none focus:border-realm-green/50 transition-colors relative"
+                          className="w-full bg-zinc-900/50 border border-zinc-800 rounded-md pl-11 md:pl-12 pr-3 h-10 md:h-11 text-xs md:text-sm font-mojangles text-white placeholder:text-zinc-600 focus:outline-none focus:border-realm-green/50 transition-colors relative"
                         />
                       </div>
                       {/* Line 2: Buttons */}
@@ -827,18 +839,16 @@ export function ServerDetailPage() {
                     </div>
                   )
                 ) : (
-                  <motion.button 
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                  <button
                     onClick={() => {
-                    localStorage.setItem('authRedirectPath', window.location.pathname)
-                    signInWithDiscord()
-                  }}
-                    className="bg-[#5865F2] text-white px-3 py-1.5 sm:px-6 sm:py-2 rounded font-headline font-bold text-[10px] sm:text-sm flex items-center justify-center gap-2 w-full md:w-auto"
+                      localStorage.setItem('authRedirectPath', window.location.pathname)
+                      signInWithDiscord()
+                    }}
+                    className="bg-[#4752c4] hover:bg-[#5865f2] active:bg-[#3c45a5] border-2 border-t-[#7983f5]/60 border-l-[#7983f5]/60 border-b-black/90 border-r-black/90 text-white px-3 sm:px-4 py-2 rounded-none font-mojangles tracking-wide text-[11px] sm:text-xs shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-2 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] w-full md:w-auto"
                   >
-                    <SiDiscord className="w-4 h-4 md:w-5 md:h-5" />
-                    Login to Vote & Rate
-                  </motion.button>
+                    <SiDiscord className="w-3.5 h-3.5 shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]" />
+                    <span className="leading-none">Login to Vote or Rate</span>
+                  </button>
                 )}
               </div>
             </div>
@@ -981,7 +991,7 @@ export function ServerDetailPage() {
           {/* Live Status Box */}
           {(server.ip_or_code || server.bedrock_ip) && server.type === 'server' && (
             <div className="w-full bg-zinc-900/50 border border-zinc-800 p-5 md:p-6 rounded-xl">
-              <h3 className="font-headline font-bold text-zinc-500 text-sm md:text-base mb-8 pb-4 border-b border-zinc-800/50 flex items-center gap-2 relative z-0">
+              <h3 className="font-mojangles tracking-wide text-zinc-500 text-xs md:text-sm mb-8 pb-4 border-b border-zinc-800/50 flex items-center gap-2 relative z-0">
                 <div className="absolute left-0 bottom-0 -top-5 md:-top-6 -right-5 md:-right-6 bg-gradient-to-r from-transparent via-transparent to-realm-green/10 -z-10 rounded-tr-xl" />
                 <Activity className="w-3.5 h-3.5 md:w-4 md:h-4" />
                 Live Status
@@ -1042,7 +1052,7 @@ export function ServerDetailPage() {
           )}
 
           <div className="w-full bg-zinc-900/50 border border-zinc-800 p-5 md:p-6 rounded-xl">
-            <h3 className="font-headline font-bold text-zinc-500 text-sm md:text-base mb-8 pb-4 border-b border-zinc-800/50 flex items-center gap-2 relative z-0">
+            <h3 className="font-mojangles tracking-wide text-zinc-500 text-xs md:text-sm mb-8 pb-4 border-b border-zinc-800/50 flex items-center gap-2 relative z-0">
               <div className="absolute left-0 bottom-0 -top-5 md:-top-6 -right-5 md:-right-6 bg-gradient-to-r from-transparent via-transparent to-realm-green/10 -z-10 rounded-tr-xl" />
               <FileText className="w-3.5 h-3.5 md:w-4 md:h-4" />
               Server Information
@@ -1214,7 +1224,7 @@ export function ServerDetailPage() {
           {/* Badges Section */}
           {badges.length > 0 && (
             <div className="w-full bg-zinc-900/50 border border-zinc-800 p-5 md:p-6 rounded-xl mt-4">
-              <h3 className="font-headline font-bold text-zinc-500 text-sm md:text-base mb-4 pb-4 border-b border-zinc-800/50 flex items-center gap-2 relative z-0">
+              <h3 className="font-mojangles tracking-wide text-zinc-500 text-xs md:text-sm mb-4 pb-4 border-b border-zinc-800/50 flex items-center gap-2 relative z-0">
                 <div className="absolute left-0 bottom-0 -top-5 md:-top-6 -right-5 md:-right-6 bg-gradient-to-r from-transparent via-transparent to-realm-green/10 -z-10 rounded-tr-xl" />
                 <span className="material-symbols-outlined text-[16px] md:text-[18px]">workspace_premium</span>
                 Badges
@@ -1258,7 +1268,7 @@ export function ServerDetailPage() {
           )}
 
           <div className="w-full bg-zinc-900/50 border border-zinc-800 p-5 md:p-6 rounded-xl mt-4">
-            <h3 className="font-headline font-bold text-zinc-500 text-sm md:text-base mb-8 pb-4 border-b border-zinc-800/50 flex items-center gap-2">
+            <h3 className="font-mojangles tracking-wide text-zinc-500 text-xs md:text-sm mb-8 pb-4 border-b border-zinc-800/50 flex items-center gap-2">
               <span className="material-symbols-outlined text-[16px] md:text-[18px]">bolt</span>
               Server Actions
             </h3>
@@ -1443,7 +1453,7 @@ export function ServerDetailPage() {
                       value={mcUsername}
                       onChange={(e) => setMcUsername(e.target.value)}
                       disabled={alreadyVoted || voteMutation.isPending || checkingVote || !isApproved}
-                      className="w-full bg-zinc-900 border border-zinc-700 rounded-md px-4 h-12 text-sm font-headline text-white placeholder:text-zinc-500 focus:outline-none focus:border-realm-green/50 transition-colors shadow-sm"
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded-md px-4 h-12 text-sm font-mojangles text-white placeholder:text-zinc-500 focus:outline-none focus:border-realm-green/50 transition-colors shadow-sm"
                     />
                   </div>
                   <button 
@@ -1509,36 +1519,126 @@ export function ServerDetailPage() {
               <h2 className="font-pixel text-white text-base mb-6 flex items-center gap-2">
                 <Trophy className="w-5 h-5 text-realm-green" /> Top Voters
               </h2>
-              <div className="space-y-2">
-                {topVoters.length > 0 ? (
-                  topVoters.map((voter, index) => {
-                    const rank = index + 1;
-                    return (
-                      <div key={rank} className="flex items-center justify-between bg-zinc-950 border border-zinc-800/50 p-2.5 rounded-md hover:border-zinc-700 transition-colors shadow-sm">
-                        <div className="flex items-center gap-2.5">
-                          <div className={`w-5 text-center font-pixel text-xs ${rank === 1 ? 'text-yellow-400 drop-shadow-[0_0_5px_rgba(250,204,21,0.5)]' : rank === 2 ? 'text-zinc-300' : rank === 3 ? 'text-amber-600' : 'text-zinc-600'}`}>
-                            #{rank}
-                          </div>
-                          <PlayerAvatar username={voter.minecraft_username} className="w-6 h-6 rounded-sm bg-zinc-900 border border-zinc-800" alt={voter.minecraft_username} />
-                          <div className="flex flex-col">
-                            <span className="font-headline font-bold text-zinc-200 text-xs">{voter.minecraft_username}</span>
-                            <span className="font-headline text-[9px] text-zinc-500 uppercase tracking-widest">{voter.vote_count} {voter.vote_count === 1 ? 'Vote' : 'Votes'}</span>
+              {topVoters.length > 0 ? (
+                <div className="space-y-4">
+                  {/* Top 3 */}
+                  <div className="flex items-end justify-center gap-1.5 sm:gap-2 pt-5 pb-1">
+                    {/* 2nd */}
+                    {topVoters[1] && (
+                      <div className="order-1 w-[31%] flex flex-col items-center group">
+                        <div className="relative mb-2">
+                          <img
+                            src={secondPlaceIcon}
+                            loading="eager"
+                            className="absolute -top-3 -left-3 w-6 h-6 z-30 object-contain drop-shadow-lg"
+                            alt="2nd Place Icon"
+                          />
+                          <PlayerAvatar
+                            username={topVoters[1].minecraft_username}
+                            className="w-10 h-10 rounded-md border-2 border-zinc-400 object-cover shadow-2xl group-hover:scale-110 transition-transform bg-zinc-900"
+                            alt={topVoters[1].minecraft_username}
+                          />
+                          <Medal className="absolute -bottom-1 -right-1 w-3.5 h-3.5 text-zinc-400 drop-shadow-lg" />
+                        </div>
+                        <div className="h-14 w-full bg-gradient-to-b from-zinc-400/20 to-zinc-400/5 backdrop-blur-sm border-t-2 border-zinc-400/30 rounded-t-md flex flex-col items-center justify-center p-1.5">
+                          <span className="text-white font-pixel text-[7px] text-center line-clamp-1 mb-0.5 w-full">
+                            {topVoters[1].minecraft_username}
+                          </span>
+                          <div className="flex items-center gap-1 text-zinc-400 font-headline text-[7px] uppercase tracking-widest font-bold">
+                            <ThumbsUp className="w-2 h-2" />
+                            {topVoters[1].vote_count}
                           </div>
                         </div>
-                        {rank === 1 && (
-                          <div className="text-yellow-400 drop-shadow-[0_0_5px_rgba(250,204,21,0.5)] mr-1">
-                            <Crown className="w-4 h-4" />
-                          </div>
-                        )}
                       </div>
-                    )
-                  })
-                ) : (
-                  <div className="text-sm font-headline text-zinc-500 border border-zinc-800 p-6 rounded-md text-center bg-zinc-950/30">
-                    No votes recorded yet. Be the first!
+                    )}
+
+                    {/* 1st */}
+                    {topVoters[0] && (
+                      <div className="order-2 w-[38%] z-20 flex flex-col items-center group">
+                        <div className="relative mb-2.5">
+                          <img
+                            src={firstPlaceIcon}
+                            loading="eager"
+                            className="absolute -top-4 -left-4 w-8 h-8 z-30 object-contain drop-shadow-xl"
+                            alt="1st Place Icon"
+                          />
+                          <PlayerAvatar
+                            username={topVoters[0].minecraft_username}
+                            className="w-14 h-14 rounded-lg border-2 border-yellow-500 object-cover shadow-[0_0_25px_rgba(234,179,8,0.3)] group-hover:scale-110 transition-transform bg-zinc-900"
+                            alt={topVoters[0].minecraft_username}
+                          />
+                          <Medal className="absolute -bottom-1.5 -right-1.5 w-4 h-4 text-yellow-500 drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]" />
+                        </div>
+                        <div className="h-20 w-full bg-gradient-to-b from-yellow-500/30 to-yellow-500/5 backdrop-blur-sm border-t-2 border-yellow-500/40 rounded-t-lg flex flex-col items-center justify-center p-2">
+                          <span className="text-white font-pixel text-[8px] text-center line-clamp-1 mb-1 w-full">
+                            {topVoters[0].minecraft_username}
+                          </span>
+                          <div className="flex items-center gap-1 text-yellow-500 font-headline text-[8px] uppercase tracking-widest font-black">
+                            <ThumbsUp className="w-2.5 h-2.5" />
+                            {topVoters[0].vote_count}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 3rd */}
+                    {topVoters[2] && (
+                      <div className="order-3 w-[31%] flex flex-col items-center group">
+                        <div className="relative mb-2">
+                          <img
+                            src={thirdPlaceIcon}
+                            loading="eager"
+                            className="absolute -top-3 -left-3 w-6 h-6 z-30 object-contain drop-shadow-lg"
+                            alt="3rd Place Icon"
+                          />
+                          <PlayerAvatar
+                            username={topVoters[2].minecraft_username}
+                            className="w-9 h-9 rounded-md border-2 border-orange-700 object-cover shadow-2xl group-hover:scale-110 transition-transform bg-zinc-900"
+                            alt={topVoters[2].minecraft_username}
+                          />
+                          <Medal className="absolute -bottom-1 -right-1 w-3 h-3 text-orange-700 drop-shadow-lg" />
+                        </div>
+                        <div className="h-11 w-full bg-gradient-to-b from-orange-700/20 to-orange-700/5 backdrop-blur-sm border-t-2 border-orange-700/30 rounded-t-md flex flex-col items-center justify-center p-1">
+                          <span className="text-white font-pixel text-[6.5px] text-center line-clamp-1 mb-0.5 w-full">
+                            {topVoters[2].minecraft_username}
+                          </span>
+                          <div className="flex items-center gap-1 text-orange-700 font-headline text-[6.5px] uppercase tracking-widest font-bold">
+                            <ThumbsUp className="w-1.5 h-1.5" />
+                            {topVoters[2].vote_count}
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
+
+                  {/* #4 & #5 */}
+                  {topVoters.slice(3).length > 0 && (
+                    <div className="space-y-2 pt-1">
+                      {topVoters.slice(3).map((voter, index) => {
+                        const rank = index + 4
+                        return (
+                          <div key={rank} className="flex items-center justify-between bg-zinc-950 border border-zinc-800/50 p-2.5 rounded-md hover:border-zinc-700 transition-colors shadow-sm">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-5 text-center font-pixel text-xs text-zinc-600">
+                                #{rank}
+                              </div>
+                              <PlayerAvatar username={voter.minecraft_username} className="w-6 h-6 rounded-sm bg-zinc-900 border border-zinc-800" alt={voter.minecraft_username} />
+                              <div className="flex flex-col">
+                                <span className="font-headline font-bold text-zinc-200 text-xs">{voter.minecraft_username}</span>
+                                <span className="font-headline text-[9px] text-zinc-500 uppercase tracking-widest">{voter.vote_count} {voter.vote_count === 1 ? 'Vote' : 'Votes'}</span>
+                              </div>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-sm font-headline text-zinc-500 border border-zinc-800 p-6 rounded-md text-center bg-zinc-950/30">
+                  No votes recorded yet. Be the first!
+                </div>
+              )}
             </div>
 
             {/* Recent Votes */}
@@ -1590,6 +1690,16 @@ export function ServerDetailPage() {
           onClose={() => setIsReportModalOpen(false)}
           onSubmit={handleReportSubmit}
           isSubmitting={reportMutation.isPending}
+        />
+
+        <VoteSuccessModal
+          isOpen={isVoteSuccessModalOpen}
+          serverName={server.name}
+          onReview={() => {
+            setIsVoteSuccessModalOpen(false)
+            setIsRatingModalOpen(true)
+          }}
+          onClose={() => setIsVoteSuccessModalOpen(false)}
         />
       </Suspense>
     </>

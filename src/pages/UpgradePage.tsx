@@ -1005,9 +1005,9 @@ export function UpgradePage() {
                 >
                   <button
                     onClick={() => setActiveFaqIndex(isOpen ? null : i)}
-                    className="w-full text-left px-6 py-5 flex items-center justify-between gap-4 font-headline hover:bg-white/[0.02] transition-colors"
+                    className="w-full text-left px-6 py-5 flex items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors"
                   >
-                    <span className="text-white font-bold text-sm md:text-base leading-snug">{faq.q}</span>
+                    <span className="text-white font-mojangles text-sm md:text-base leading-snug">{faq.q}</span>
                     <motion.div 
                       animate={{ rotate: isOpen ? 180 : 0 }}
                       transition={{ duration: 0.2 }}

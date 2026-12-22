@@ -24,6 +24,9 @@ export function useVoteMutation() {
       } as any)
       if (error) {
         if (error.code === '23505') throw new Error('Already voted') // unique violation
+        if (error.message?.toLowerCase().includes('daily limit')) {
+          throw new Error('Daily vote limit reached')
+        }
         throw error
       }
 
@@ -44,6 +47,7 @@ export function useVoteMutation() {
       queryClient.invalidateQueries({ queryKey: ['topVoters'] })
     },
     onError: (error, variables) => {
+      if (error instanceof Error && error.message === 'Daily vote limit reached') return
       sendErrorNotification({
         error,
         context: 'User attempted to vote',

@@ -1,5 +1,22 @@
 /* Google Fonts loaded via index.html <link> tags for non-blocking loading */
 
+@font-face {
+  font-family: 'Minecraft Ten';
+  src: url('./fonts/MinecraftTen.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 125%;
+}
+
+@font-face {
+  font-family: 'Mojangles';
+  src: url('./fonts/mojangles.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined';
   font-weight: normal;
@@ -171,4 +188,284 @@ input[type=number] {
 .prose p {
   margin-top: 1.25em !important;
   margin-bottom: 1.25em !important;
+}
+
+/* Global Progressive Blur */
+.progressive-blur {
+  position: fixed;
+  z-index: 10;
+  right: 0;
+  left: 0;
+  height: 200px;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: visible;
+  transition: visibility 0s linear 0s;
+}
+
+.progressive-blur.is-hidden {
+  visibility: hidden;
+  transition: visibility 0s linear 0.5s;
+}
+
+.progressive-blur.top-blur {
+  --blur-direction: to bottom;
+  top: -32px;
+}
+
+.progressive-blur.bottom-blur {
+  --blur-direction: to top;
+  bottom: -32px;
+}
+
+.progressive-blur .layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.progressive-blur.is-hidden .layer {
+  opacity: 0;
+}
+
+.progressive-blur .blur-1 {
+  z-index: 1;
+  -webkit-backdrop-filter: blur(0.078125px);
+  backdrop-filter: blur(0.078125px);
+  -webkit-mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 87.5%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 87.5%,
+    #000 100%
+  );
+}
+
+.progressive-blur .blur-2 {
+  z-index: 2;
+  -webkit-backdrop-filter: blur(0.15625px);
+  backdrop-filter: blur(0.15625px);
+  -webkit-mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 75%,
+    #000 87.5% 100%
+  );
+  mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 75%,
+    #000 87.5% 100%
+  );
+}
+
+.progressive-blur .blur-3 {
+  z-index: 3;
+  -webkit-backdrop-filter: blur(0.3125px);
+  backdrop-filter: blur(0.3125px);
+  -webkit-mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 62.5%,
+    #000 75% 87.5%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 62.5%,
+    #000 75% 87.5%,
+    transparent 100%
+  );
+}
+
+.progressive-blur .blur-4 {
+  z-index: 4;
+  -webkit-backdrop-filter: blur(0.625px);
+  backdrop-filter: blur(0.625px);
+  -webkit-mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 50%,
+    #000 62.5% 75%,
+    transparent 87.5%
+  );
+  mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 50%,
+    #000 62.5% 75%,
+    transparent 87.5%
+  );
+}
+
+.progressive-blur .blur-5 {
+  z-index: 5;
+  -webkit-backdrop-filter: blur(1.25px);
+  backdrop-filter: blur(1.25px);
+  -webkit-mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 37.5%,
+    #000 50% 62.5%,
+    transparent 75%
+  );
+  mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 37.5%,
+    #000 50% 62.5%,
+    transparent 75%
+  );
+}
+
+.progressive-blur .blur-6 {
+  z-index: 6;
+  -webkit-backdrop-filter: blur(2.5px);
+  backdrop-filter: blur(2.5px);
+  -webkit-mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 25%,
+    #000 37.5% 50%,
+    transparent 62.5%
+  );
+  mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 25%,
+    #000 37.5% 50%,
+    transparent 62.5%
+  );
+}
+
+.progressive-blur .blur-7 {
+  z-index: 7;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  -webkit-mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 12.5%,
+    #000 25% 37.5%,
+    transparent 50%
+  );
+  mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 12.5%,
+    #000 25% 37.5%,
+    transparent 50%
+  );
+}
+
+.progressive-blur .blur-8 {
+  z-index: 8;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 0%,
+    #000 12.5% 25%,
+    transparent 37.5%
+  );
+  mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 0%,
+    #000 12.5% 25%,
+    transparent 37.5%
+  );
+}
+
+@media (max-width: 680px) {
+  .progressive-blur {
+    height: 160px;
+  }
+}
+
+/* Global Fade Page Transition 2 */
+html[data-fade-transition] {
+  height: 100%;
+  overflow: hidden;
+  --fade-duration: 1s;
+  --fade-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  view-transition-name: none;
+}
+
+html[data-fade-transition] body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+}
+
+[data-fade-page] {
+  position: relative;
+  height: 100dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #050805;
+  view-transition-name: fade-page;
+}
+
+html[data-fade-transition]::view-transition {
+  pointer-events: none;
+}
+
+html[data-fade-transition]::view-transition-group(fade-page) {
+  z-index: 1;
+  animation: none;
+}
+
+html[data-fade-transition]::view-transition-old(fade-page),
+html[data-fade-transition]::view-transition-new(fade-page) {
+  height: 100%;
+  mix-blend-mode: normal;
+}
+
+html[data-fade-transition]::view-transition-old(fade-page) {
+  z-index: 1;
+  animation: fade-page-out var(--fade-duration) var(--fade-ease) both;
+}
+
+html[data-fade-transition]::view-transition-new(fade-page) {
+  z-index: 2;
+  animation: fade-page-in var(--fade-duration) var(--fade-ease) both;
+}
+
+@keyframes fade-page-out {
+  to {
+    opacity: 0;
+    filter: blur(5px);
+  }
+}
+
+@keyframes fade-page-in {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+  }
+}
+
+html[data-fade-transition] [data-persistent-header] {
+  view-transition-name: fade-header;
+}
+
+html[data-fade-transition]::view-transition-group(fade-header) {
+  z-index: 2;
+  animation: none;
+}
+
+html[data-fade-transition]::view-transition-old(fade-header) {
+  display: none;
+}
+
+html[data-fade-transition]::view-transition-new(fade-header) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressive-blur,
+  .progressive-blur.is-hidden,
+  .progressive-blur .layer {
+    transition: none;
+  }
+
+  html[data-fade-transition]::view-transition-old(fade-page),
+  html[data-fade-transition]::view-transition-new(fade-page) {
+    animation: none;
+  }
 }

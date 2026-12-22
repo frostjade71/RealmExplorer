@@ -364,7 +364,7 @@ export function HomePage() {
                       ease: [0.16, 1, 0.3, 1],
                       opacity: { duration: 0.25, delay: 0.05 }
                     }}
-                    className="font-pixel text-[8px] md:text-[9px] tracking-widest uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] overflow-hidden whitespace-nowrap inline-flex items-center py-0.5"
+                    className="font-mojangles text-[10px] md:text-[11px] tracking-widest uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] overflow-hidden whitespace-nowrap inline-flex items-center py-0.5"
                   >
                     {introData && introData.length > 0 ? (
                       introData.map((w, i) => (
@@ -382,7 +382,7 @@ export function HomePage() {
           </FramerIn>
           
           <FramerIn delay={0.2}>
-            <h1 className="font-pixel text-white text-3xl sm:text-4xl md:text-5xl leading-tight mb-4 md:mb-6 drop-shadow-2xl">
+            <h1 className="font-pixel text-white text-4xl sm:text-5xl md:text-6xl leading-[1.05] mb-4 md:mb-6 drop-shadow-2xl">
               Explore <br />
               <span className="text-[#4EC44E]">Every</span> Realm
             </h1>
@@ -398,7 +398,7 @@ export function HomePage() {
             <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-8 sm:mb-10 w-full sm:w-auto">
               <Link 
                 to="/servers" 
-                className="bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-2 border-t-[#6be377]/50 border-l-[#6be377]/50 border-b-black/90 border-r-black/90 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-none font-pixel uppercase tracking-wider text-[10px] sm:text-[11px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-2 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                className="bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-2 border-t-[#6be377]/50 border-l-[#6be377]/50 border-b-black/90 border-r-black/90 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-none font-press-start uppercase tracking-wider text-[10px] sm:text-[11px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-2 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
               >
                 <img 
                   src={mcWorldIcon} 
@@ -416,7 +416,7 @@ export function HomePage() {
                     signInWithDiscord()
                   }
                 }}
-                className="bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-2 border-t-white/30 border-l-white/30 border-b-black/90 border-r-black/90 text-white px-4 sm:px-5 py-2 sm:py-2.5 rounded-none font-pixel uppercase tracking-wider text-[9px] sm:text-[10px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-2 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                className="bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-2 border-t-white/30 border-l-white/30 border-b-black/90 border-r-black/90 text-white px-4 sm:px-5 py-2 sm:py-2.5 rounded-none font-press-start uppercase tracking-wider text-[9px] sm:text-[10px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-2 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
               >
                 <span>List your Server</span>
                 <span className="material-symbols-outlined text-[14px] md:text-[15px] group-hover:scale-110 transition-transform text-white">add_circle</span>
@@ -528,6 +528,7 @@ export function HomePage() {
                   inviteCode={partner.inviteCode}
                   title={partner.title}
                   websiteUrl={partner.websiteUrl}
+                  titleClassName="font-pixel font-normal tracking-wide"
                   compactMobile
                   className={`w-full max-w-[290px] sm:max-w-[320px] md:max-w-[350px] md:h-full justify-start ${partner.hoverBorder} transition-colors duration-300`}
                 />
@@ -599,7 +600,7 @@ export function HomePage() {
               <div className="flex flex-wrap items-center gap-3 md:gap-4 mt-8 md:mt-10">
                 <Link 
                   to="/servers?type=realm" 
-                  className="group flex items-center px-5 py-2.5 bg-zinc-800/50 hover:bg-zinc-700/60 text-zinc-200 hover:text-white font-semibold rounded-lg border border-zinc-700/50 hover:border-zinc-500 transition-all duration-300 font-headline text-sm"
+                  className="group flex items-center px-5 py-2.5 bg-zinc-800/50 hover:bg-zinc-700/60 text-zinc-200 hover:text-white rounded-lg border border-zinc-700/50 hover:border-zinc-500 transition-all duration-300 font-mojangles tracking-wide text-xs md:text-sm"
                 >
                   <div className="flex items-center gap-2">
                     <img src={realmGif} alt="" className="w-4 h-4 object-contain rounded-sm" />
@@ -611,7 +612,7 @@ export function HomePage() {
                 </Link>
                 <Link 
                   to="/servers?type=server" 
-                  className="group flex items-center px-5 py-2.5 bg-zinc-800/50 hover:bg-zinc-700/60 text-zinc-200 hover:text-white font-semibold rounded-lg border border-zinc-700/50 hover:border-zinc-500 transition-all duration-300 font-headline text-sm"
+                  className="group flex items-center px-5 py-2.5 bg-zinc-800/50 hover:bg-zinc-700/60 text-zinc-200 hover:text-white rounded-lg border border-zinc-700/50 hover:border-zinc-500 transition-all duration-300 font-mojangles tracking-wide text-xs md:text-sm"
                 >
                   <div className="flex items-center gap-2">
                     <img src={mcGif} alt="" className="w-4 h-4 object-contain rounded-sm" />
@@ -623,7 +624,7 @@ export function HomePage() {
                 </Link>
                 <Link 
                   to="/projects" 
-                  className="group flex items-center px-5 py-2.5 bg-zinc-800/50 hover:bg-zinc-700/60 text-zinc-200 hover:text-white font-semibold rounded-lg border border-zinc-700/50 hover:border-zinc-500 transition-all duration-300 font-headline text-sm"
+                  className="group flex items-center px-5 py-2.5 bg-zinc-800/50 hover:bg-zinc-700/60 text-zinc-200 hover:text-white rounded-lg border border-zinc-700/50 hover:border-zinc-500 transition-all duration-300 font-mojangles tracking-wide text-xs md:text-sm"
                 >
                   <div className="flex items-center gap-2">
                     <Folder className="w-4 h-4" />
@@ -682,7 +683,7 @@ export function HomePage() {
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
                       className="w-full flex items-center justify-between p-5 md:p-6 text-left hover:bg-white/[0.02] transition-colors"
                     >
-                      <h3 className="text-sm md:text-base font-headline font-bold text-white pr-4">{faq.q}</h3>
+                      <h3 className="text-sm md:text-base font-mojangles text-white pr-4">{faq.q}</h3>
                       <ChevronDown className={`w-5 h-5 text-zinc-500 transition-transform duration-300 flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
                     </button>
                     <AnimatePresence>

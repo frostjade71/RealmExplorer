@@ -1,4 +1,4 @@
-/** Reset all potential document/root scroll containers to the top. */
+/** Reset all potential document/root/nested-page scroll containers to the top. */
 export function scrollToTop() {
   const doScroll = () => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
@@ -6,6 +6,8 @@ export function scrollToTop() {
     document.body.scrollTop = 0
     const root = document.getElementById('root')
     if (root) root.scrollTop = 0
+    const fadePage = document.querySelector<HTMLElement>('[data-fade-page]')
+    if (fadePage) fadePage.scrollTop = 0
   }
 
   doScroll()

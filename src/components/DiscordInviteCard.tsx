@@ -8,6 +8,7 @@ export function DiscordInviteCard({
   bannerImg, 
   logoImg,
   className,
+  titleClassName,
   websiteUrl,
   compactMobile = false
 }: { 
@@ -16,6 +17,7 @@ export function DiscordInviteCard({
   bannerImg?: string, 
   logoImg?: string,
   className?: string,
+  titleClassName?: string,
   websiteUrl?: string,
   compactMobile?: boolean
 }) {
@@ -103,7 +105,7 @@ export function DiscordInviteCard({
           </div>
         </div>
         <div className={`${compactMobile ? 'mt-7 md:mt-10' : 'mt-10'} flex-1 flex flex-col`}>
-          <h3 className={`text-white font-bold ${compactMobile ? 'text-base md:text-lg mb-0.5 md:mb-1' : 'text-lg mb-1'} font-sans`}>{title || displayData.title}</h3>
+          <h3 className={`text-white ${compactMobile ? 'text-base md:text-lg mb-0.5 md:mb-1' : 'text-lg mb-1'} ${titleClassName || 'font-bold font-sans'}`}>{title || displayData.title}</h3>
           <div className={`flex items-center text-[#b5bac1] font-sans ${compactMobile ? 'gap-2.5 md:gap-3 text-xs md:text-sm mb-2.5 md:mb-4' : 'gap-3 text-sm mb-4'}`}>
             <div className="flex items-center gap-1.5">
               <div className={`${compactMobile ? 'w-2 h-2 md:w-2.5 md:h-2.5' : 'w-2.5 h-2.5'} rounded-full bg-[#23a559]`}></div>

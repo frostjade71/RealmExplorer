@@ -275,7 +275,7 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
               <button
                 key={String(type.id)}
                 onClick={() => setType(type.id)}
-                className={`relative px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-headline font-bold flex items-center gap-1.5 md:gap-2 transition-colors ${activeType === type.id ? 'text-realm-green' : 'text-zinc-500 hover:text-zinc-300'}`}
+                className={`relative px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-mojangles tracking-wide flex items-center gap-1.5 md:gap-2 transition-colors ${activeType === type.id ? 'text-realm-green' : 'text-zinc-500 hover:text-zinc-300'}`}
               >
                 {activeType === type.id && (
                   <motion.div 
@@ -355,7 +355,7 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
         <div className="w-full flex flex-wrap gap-1.5 md:gap-2">
           <button
             onClick={() => setCategory(null)}
-            className={`px-3 md:px-4 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-headline font-bold transition-all border ${!activeCategory ? 'bg-zinc-100 text-zinc-900 border-zinc-100' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'}`}
+            className={`px-3 md:px-4 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-mojangles tracking-wide transition-all border ${!activeCategory ? 'bg-zinc-100 text-zinc-900 border-zinc-100' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'}`}
           >
             All Categories
           </button>
@@ -365,7 +365,7 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
               else searchParams.set('sort', 'latest')
               setSearchParams(searchParams)
             }}
-            className={`px-3 md:px-4 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-headline font-bold transition-all border ${isLatest ? 'bg-blue-500 text-white border-blue-500' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'}`}
+            className={`px-3 md:px-4 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-mojangles tracking-wide transition-all border ${isLatest ? 'bg-blue-500 text-white border-blue-500' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'}`}
           >
             Latest
           </button>
@@ -376,7 +376,7 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
                 else searchParams.set('online', 'true')
                 setSearchParams(searchParams)
               }}
-              className={`px-3 md:px-4 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-headline font-bold transition-all border ${isOnline ? 'bg-realm-green text-zinc-950 border-realm-green' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'}`}
+              className={`px-3 md:px-4 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-mojangles tracking-wide transition-all border ${isOnline ? 'bg-realm-green text-zinc-950 border-realm-green' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'}`}
             >
               Online
             </button>
@@ -385,7 +385,7 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
             <button
               key={cat.id}
               onClick={() => setCategory(cat.id)}
-              className={`flex items-center gap-1.5 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-headline font-bold transition-all border ${activeCategory === cat.id ? 'bg-zinc-100 text-zinc-900 border-zinc-100' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'}`}
+              className={`flex items-center gap-1.5 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-mojangles tracking-wide transition-all border ${activeCategory === cat.id ? 'bg-zinc-100 text-zinc-900 border-zinc-100' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'}`}
             >
               <cat.icon className="w-3 h-3 md:w-3.5 md:h-3.5" />
               {cat.label}
@@ -465,7 +465,7 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
             whileTap={{ scale: 0.98 }}
             onClick={() => setPage(p => p + 1)}
             disabled={isFetching}
-            className="bg-[#4EC44E] hover:bg-[#5cd45c] text-zinc-950 px-6 md:px-8 py-3 md:py-3.5 rounded-lg font-headline font-bold transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] border-b-[4px] border-[#3da53d] active:border-b-0 active:border-t-[4px] active:border-t-transparent text-[12px] md:text-sm flex items-center gap-2.5 group disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-2 border-t-[#6be377]/50 border-l-[#6be377]/50 border-b-black/90 border-r-black/90 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-none font-pixel uppercase tracking-wider text-[10px] sm:text-[11px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-2 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isFetching ? (
               <>
@@ -607,7 +607,7 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
                     className="w-full bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] disabled:opacity-50 disabled:cursor-not-allowed border-2 border-t-[#6be377]/40 border-l-[#6be377]/40 border-b-black/90 border-r-black/90 text-white font-pixel text-[8px] sm:text-[9px] uppercase tracking-wider py-1.5 px-3 shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 font-bold transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
                   >
                     <Shuffle size={11} className="text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]" />
-                    <span className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">{shuffleCooldown > 0 ? `${shuffleCooldown}s` : 'Shuffle'}</span>
+                    <span className={`text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${shuffleCooldown > 0 ? 'font-mojangles normal-case text-[11px] sm:text-xs' : ''}`}>{shuffleCooldown > 0 ? `${shuffleCooldown}s` : 'Shuffle'}</span>
                   </motion.button>
                 </div>
               </div>
@@ -648,7 +648,7 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
                         animate={{ x: 0, opacity: 1 }}
                         exit={{ x: 24, opacity: 0 }}
                         transition={{ duration: 0.18, ease: "easeOut" }}
-                        className="text-sm sm:text-base font-pixel text-zinc-300 drop-shadow-[0_1px_1px_rgba(0,0,0,0.9)]"
+                        className="text-base sm:text-lg font-mojangles text-zinc-300 drop-shadow-[0_1px_1px_rgba(0,0,0,0.9)]"
                       >
                         {shuffleCooldown}s
                       </motion.span>

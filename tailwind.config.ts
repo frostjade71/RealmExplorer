@@ -69,7 +69,9 @@ export default {
         "headline": ["Space Grotesk", "sans-serif"],
         "body": ["Inter", "sans-serif"],
         "label": ["Inter", "sans-serif"],
-        "pixel": ["'Press Start 2P'", "monospace"]
+        "pixel": ["'Minecraft Ten'", "'Press Start 2P'", "monospace"],
+        "press-start": ["'Press Start 2P'", "monospace"],
+        "mojangles": ["'Mojangles'", "'Press Start 2P'", "monospace"]
       },
       typography: ({ theme }: any) => ({
         'realm-green': {
