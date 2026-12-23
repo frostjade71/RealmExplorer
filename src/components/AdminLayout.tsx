@@ -114,7 +114,7 @@ export function AdminLayout() {
   }, [location.pathname])
 
   return (
-    <div className="flex min-h-screen bg-zinc-950 text-white selection:bg-realm-green selection:text-zinc-950 relative overflow-hidden">
+    <div className="fixed inset-0 flex bg-zinc-950 text-white selection:bg-realm-green selection:text-zinc-950 overflow-hidden">
       {/* Mobile Backdrop */}
       <AnimatePresence>
         {isSidebarOpen && (
@@ -243,7 +243,7 @@ export function AdminLayout() {
       </aside>
 
       {/* Main Content Area */}
-      <main ref={mainRef} className="flex-1 min-w-0 h-[100dvh] lg:h-screen overflow-y-auto relative scrollbar-thin main-scrollbar">
+      <main ref={mainRef} className="flex-1 min-w-0 h-full overflow-y-auto overscroll-y-none relative scrollbar-thin main-scrollbar">
         {/* Mobile Header */}
         <header className="lg:hidden sticky top-0 z-40 bg-white/[0.02] backdrop-blur-2xl border-b border-white/10 px-5 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">

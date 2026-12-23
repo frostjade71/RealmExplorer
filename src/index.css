@@ -193,7 +193,7 @@ input[type=number] {
 /* Global Progressive Blur */
 .progressive-blur {
   position: fixed;
-  z-index: 10;
+  z-index: 35;
   right: 0;
   left: 0;
   height: 200px;
@@ -380,6 +380,7 @@ input[type=number] {
 html[data-fade-transition] {
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   --fade-duration: 1s;
   --fade-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   view-transition-name: none;
@@ -388,13 +389,22 @@ html[data-fade-transition] {
 html[data-fade-transition] body {
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   margin: 0;
 }
 
+html[data-fade-transition] #root {
+  height: 100%;
+  overflow: hidden;
+}
+
 [data-fade-page] {
-  position: relative;
-  height: 100dvh;
+  position: fixed;
+  inset: 0;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+  -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
   background: #050805;
   view-transition-name: fade-page;

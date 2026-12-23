@@ -148,13 +148,13 @@ export function Layout() {
   }, [])
 
   return (
-    <div className="flex-1 flex flex-col min-h-screen">
+    <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden">
       <Navbar />
       <main
         ref={pageRef}
         data-fade-page
         tabIndex={-1}
-        className="flex-grow pt-16 flex flex-col outline-none main-scrollbar"
+        className="flex-1 min-h-0 pt-16 flex flex-col outline-none main-scrollbar"
       >
         <div className="progressive-blur top-blur is-hidden" aria-hidden="true">
           <div className="layer blur-1" />
