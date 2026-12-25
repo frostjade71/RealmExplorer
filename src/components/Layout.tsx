@@ -49,7 +49,6 @@ export function Layout() {
   const renderedPathnameRef = useRef(location.pathname)
   const visitRef = useRef(0)
   const activeTransitionRef = useRef<ViewTransition | undefined>(undefined)
-  const [isTransitioning, setIsTransitioning] = useState(false)
 
   useEffect(() => {
     if (location.pathname === renderedPathnameRef.current) {
@@ -76,16 +75,10 @@ export function Layout() {
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!document.startViewTransition || prefersReducedMotion) {
-      setIsTransitioning(false)
       commit()
       return
     }
 
-    // Hide blur edges immediately while the View Transition top layer runs,
-    // so they fade in smoothly once the transition completes instead of popping in.
-    document.querySelector('.progressive-blur.top-blur')?.classList.add('is-hidden')
-    document.querySelector('.progressive-blur.bottom-blur')?.classList.add('is-hidden')
-    setIsTransitioning(true)
     const transition = document.startViewTransition(commit)
     activeTransitionRef.current = transition
     transition.ready.catch(() => {})
@@ -94,56 +87,14 @@ export function Layout() {
       .finally(() => {
         if (activeTransitionRef.current === transition) {
           activeTransitionRef.current = undefined
-          setIsTransitioning(false)
         }
       })
   }, [location.pathname, location.hash, outlet])
 
   useEffect(() => {
-    const page = pageRef.current
-    const topBlur = document.querySelector<HTMLElement>('.progressive-blur.top-blur')
-    const bottomBlur = document.querySelector<HTMLElement>('.progressive-blur.bottom-blur')
-    if (!page || (!topBlur && !bottomBlur)) return
-
-    if (isTransitioning) {
-      topBlur?.classList.add('is-hidden')
-      bottomBlur?.classList.add('is-hidden')
-      return
-    }
-
-    const threshold = 2
-    const updateBlurEdges = () => {
-      const atTop = page.scrollTop <= threshold
-      const atBottom = page.scrollTop + page.clientHeight >= page.scrollHeight - threshold
-      topBlur?.classList.toggle('is-hidden', atTop)
-      bottomBlur?.classList.toggle('is-hidden', atBottom)
-    }
-
-    updateBlurEdges()
-    page.addEventListener('scroll', updateBlurEdges, { passive: true })
-    window.addEventListener('resize', updateBlurEdges, { passive: true })
-
-    const resizeObserver = new ResizeObserver(updateBlurEdges)
-    resizeObserver.observe(page)
-    Array.from(page.children).forEach(child => {
-      if (!child.classList.contains('progressive-blur')) {
-        resizeObserver.observe(child)
-      }
-    })
-
-    return () => {
-      page.removeEventListener('scroll', updateBlurEdges)
-      window.removeEventListener('resize', updateBlurEdges)
-      resizeObserver.disconnect()
-    }
-  }, [rendered.pathname, isTransitioning])
-
-  useEffect(() => {
     return () => {
       visitRef.current += 1
       activeTransitionRef.current?.skipTransition()
-      document.querySelector('.progressive-blur.top-blur')?.classList.add('is-hidden')
-      document.querySelector('.progressive-blur.bottom-blur')?.classList.add('is-hidden')
     }
   }, [])
 
@@ -156,26 +107,6 @@ export function Layout() {
         tabIndex={-1}
         className="flex-1 min-h-0 pt-16 flex flex-col outline-none main-scrollbar"
       >
-        <div className="progressive-blur top-blur is-hidden" aria-hidden="true">
-          <div className="layer blur-1" />
-          <div className="layer blur-2" />
-          <div className="layer blur-3" />
-          <div className="layer blur-4" />
-          <div className="layer blur-5" />
-          <div className="layer blur-6" />
-          <div className="layer blur-7" />
-          <div className="layer blur-8" />
-        </div>
-        <div className="progressive-blur bottom-blur is-hidden" aria-hidden="true">
-          <div className="layer blur-1" />
-          <div className="layer blur-2" />
-          <div className="layer blur-3" />
-          <div className="layer blur-4" />
-          <div className="layer blur-5" />
-          <div className="layer blur-6" />
-          <div className="layer blur-7" />
-          <div className="layer blur-8" />
-        </div>
         <Suspense fallback={<RouteFallback />}>
           <div key={rendered.pathname} className="flex-grow flex flex-col">
             {rendered.outlet}
