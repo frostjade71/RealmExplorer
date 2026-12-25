@@ -1,7 +1,8 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import type { Server } from '../types'
 import { CategoryBadge } from './CategoryBadge'
-import { motion, type Variants } from 'framer-motion'
+import { motion, useInView, useReducedMotion, type Variants } from 'framer-motion'
 import { slugify } from '../lib/urlUtils'
 import directoryHero from '../assets/hero/directoryhero.jpg'
 import { Server as ServerIcon, Box, WifiOff } from 'lucide-react'
@@ -23,7 +24,11 @@ export function DirectoryServerCard({
   showRole?: boolean,
   priority?: boolean
 }) {
+  const cardRef = useRef<HTMLAnchorElement>(null)
+  const isInView = useInView(cardRef, { margin: '150px 0px' })
+  const prefersReducedMotion = useReducedMotion()
   const isPremium = server.profiles?.role === 'explorer+'
+  const shouldAnimate = isInView && !prefersReducedMotion
   const statusInfo = {
     approved: { label: 'Active', bg: 'bg-realm-green/10', text: 'text-realm-green' },
     pending: { label: 'Pending', bg: 'bg-yellow-500/10', text: 'text-yellow-500' },
@@ -37,16 +42,11 @@ export function DirectoryServerCard({
     'Review All Assets': { label: 'Review All Assets', bg: 'bg-orange-500/10', text: 'text-orange-400' }
   }[server.status as string] || { label: server.status, bg: 'bg-zinc-800', text: 'text-zinc-400' }
 
-  const neoShadow = '6px 6px 14px rgba(0,0,0,0.55), -6px -6px 14px rgba(255,255,255,0.03)'
-  const neoShadowHover = '8px 8px 20px rgba(0,0,0,0.65), -8px -8px 20px rgba(255,255,255,0.045)'
-  const neoInset = 'inset 2px 2px 5px rgba(0,0,0,0.4), inset -2px -2px 5px rgba(255,255,255,0.03)'
-
   const cardVariants: Variants = {
-    initial: { y: 0, scale: 1, boxShadow: neoShadow },
+    initial: { y: 0, scale: 1 },
     hover: { 
       y: -4, 
       scale: 1.01,
-      boxShadow: neoShadowHover,
       transition: { 
         type: 'spring',
         stiffness: 300,
@@ -58,9 +58,8 @@ export function DirectoryServerCard({
   }
 
   return (
-    <Link to={`/server/${server.slug || slugify(server.name)}`} className="block h-full group relative">
-      {/* Premium spinning border glow */}
-      {isPremium && (
+    <Link ref={cardRef} to={`/server/${server.slug || slugify(server.name)}`} className="block h-full group relative">
+      {isPremium && shouldAnimate && (
         <div className="absolute inset-0 z-0 rounded-xl overflow-hidden pointer-events-none p-[1.5px]">
           <div
             className="absolute inset-[-200%] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_150deg,#FACC15_180deg,transparent_210deg,transparent_360deg)] opacity-40 animate-spin-slow"
@@ -71,9 +70,9 @@ export function DirectoryServerCard({
       <motion.div 
         variants={cardVariants}
         initial="initial"
-        whileHover="hover"
-        whileTap="tap"
-        className={`relative flex flex-col h-full min-h-[350px] md:min-h-[380px] overflow-hidden cursor-pointer z-10 rounded-xl transition-shadow duration-300 ${
+        whileHover={prefersReducedMotion ? undefined : 'hover'}
+        whileTap={prefersReducedMotion ? undefined : 'tap'}
+        className={`relative flex flex-col h-full min-h-[350px] md:min-h-[380px] overflow-hidden cursor-pointer z-10 rounded-xl transition-shadow duration-300 shadow-[6px_6px_14px_rgba(0,0,0,0.55),-6px_-6px_14px_rgba(255,255,255,0.03)] hover:shadow-[8px_8px_20px_rgba(0,0,0,0.65),-8px_-8px_20px_rgba(255,255,255,0.045)] ${
           isPremium ? 'border border-yellow-400/15' : 'border border-transparent'
         }`}
         style={{
@@ -87,7 +86,7 @@ export function DirectoryServerCard({
             src={server.banner_url || directoryHero} 
             alt={`${server.name} banner`} 
             loading={priority ? 'eager' : 'lazy'}
-            decoding={priority ? 'sync' : 'async'}
+            decoding="async"
             fetchPriority={priority ? 'high' : 'auto'}
             width={400}
             height={128}
@@ -102,10 +101,9 @@ export function DirectoryServerCard({
           {/* Live Status pill (Servers only) — neomorphic inset */}
           {server.type === 'server' && server.online_players !== undefined && server.online_players !== null && (
             <div 
-              className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5 px-2 py-1 rounded-md"
+              className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5 px-2 py-1 rounded-md shadow-[inset_2px_2px_5px_rgba(0,0,0,0.4),inset_-2px_-2px_5px_rgba(255,255,255,0.03)]"
               style={{
                 background: '#121212',
-                boxShadow: neoInset,
               }}
             >
               {server.online_players === -1 ? (
@@ -118,7 +116,9 @@ export function DirectoryServerCard({
               ) : (
                 <div className="flex items-center gap-1.5">
                   <div className="relative flex h-1.5 w-1.5 md:h-2 md:w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-realm-green opacity-75" />
+                    {shouldAnimate && (
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-realm-green opacity-75" />
+                    )}
                     <span className="relative inline-flex rounded-full h-1.5 w-1.5 md:h-2 md:w-2 bg-realm-green" />
                   </div>
                   <span className="text-[10px] md:text-[11px] font-bold leading-none font-headline text-white">
@@ -143,7 +143,7 @@ export function DirectoryServerCard({
             }}
           >
             {server.icon_url ? (
-              <img src={server.icon_url} alt={server.name} loading={priority ? 'eager' : 'lazy'} decoding={priority ? 'sync' : 'async'} fetchPriority={priority ? 'high' : 'auto'} width={64} height={64} className="w-full h-full object-cover"
+              <img src={server.icon_url} alt={server.name} loading={priority ? 'eager' : 'lazy'} decoding="async" fetchPriority={priority ? 'high' : 'auto'} width={64} height={64} className="w-full h-full object-cover"
                 onError={(e) => {
                   const img = e.currentTarget;
                   const fallback = img.nextElementSibling as HTMLElement | null;

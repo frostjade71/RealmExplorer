@@ -97,14 +97,14 @@ export function BlogPage() {
           src={blogBg}
           fetchPriority="high"
           loading="eager"
-          decoding="sync"
-          className="absolute inset-0 w-full h-full object-cover z-0 block will-change-[opacity,transform]"
+          decoding="async"
+          className={`absolute inset-0 w-full h-full object-cover z-0 block ${isMobile ? '' : 'will-change-[opacity,transform]'}`}
           alt="Blog Background"
         />
         {/* Dark Radial Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-green-950/90 z-10"></div>
         
-        <div className="w-full max-w-7xl mx-auto px-4 relative z-20 flex flex-col items-center text-center will-change-transform">
+        <div className="w-full max-w-7xl mx-auto px-4 relative z-20 flex flex-col items-center text-center">
           <FramerIn delay={0.2}>
             <div className="inline-flex items-center gap-2 mb-6 md:mb-8">
               <Rss className="w-4 h-4 text-realm-green" />
@@ -209,7 +209,7 @@ export function BlogPage() {
               <button
                 type="button"
                 onClick={() => setIsDropdownOpen(prev => !prev)}
-                className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-[#313233]/90 backdrop-blur-xl border-t-2 border-l-2 border-white/10 border-b-2 border-r-2 border-black/60 shadow-xl shadow-black/20 rounded-xl font-pixel text-[10px] uppercase tracking-widest text-white"
+                className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-[#313233]/95 md:bg-[#313233]/90 md:backdrop-blur-xl border-t-2 border-l-2 border-white/10 border-b-2 border-r-2 border-black/60 shadow-xl shadow-black/20 rounded-xl font-pixel text-[10px] uppercase tracking-widest text-white"
               >
                 <span className="truncate">{activeCategory}</span>
                 <ChevronDown
@@ -226,7 +226,7 @@ export function BlogPage() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -6, scale: 0.98 }}
                     transition={{ duration: 0.15, ease: 'easeOut' }}
-                    className="absolute left-0 right-0 mt-2 p-2 bg-[#242526]/95 backdrop-blur-xl border-t-2 border-l-2 border-white/10 border-b-2 border-r-2 border-black/60 shadow-2xl rounded-xl z-50 flex flex-col gap-1.5"
+                    className="absolute left-0 right-0 mt-2 p-2 bg-[#242526]/98 md:bg-[#242526]/95 md:backdrop-blur-xl border-t-2 border-l-2 border-white/10 border-b-2 border-r-2 border-black/60 shadow-2xl rounded-xl z-50 flex flex-col gap-1.5"
                   >
                     {CATEGORIES.map((cat) => (
                       <button
@@ -247,7 +247,7 @@ export function BlogPage() {
               </AnimatePresence>
             </div>
 
-            <div className="hidden sm:flex flex-wrap items-center justify-center gap-3 md:gap-4 p-3 md:p-4 bg-[#313233]/80 backdrop-blur-xl border-t-2 border-l-2 border-white/10 border-b-2 border-r-2 border-black/60 shadow-xl shadow-black/20 rounded-xl">
+            <div className="hidden sm:flex flex-wrap items-center justify-center gap-3 md:gap-4 p-3 md:p-4 bg-[#313233]/80 md:backdrop-blur-xl border-t-2 border-l-2 border-white/10 border-b-2 border-r-2 border-black/60 shadow-xl shadow-black/20 rounded-xl">
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat}

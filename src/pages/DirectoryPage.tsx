@@ -246,7 +246,7 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
           className="absolute inset-0 w-full h-full object-cover z-0 block"
           fetchPriority="high"
           loading="eager"
-          decoding="sync"
+          decoding="async"
         />
         {/* Dark Cinematic Overlay */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-green-950/90 z-10 pointer-events-none"></div>
@@ -269,7 +269,7 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className={`flex gap-1.5 md:gap-2 bg-zinc-900/50 p-1 rounded-xl border border-zinc-800 ${isMobile ? 'backdrop-blur-sm' : 'backdrop-blur-md'}`}
+            className="flex gap-1.5 md:gap-2 bg-zinc-900/80 md:bg-zinc-900/50 p-1 rounded-xl border border-zinc-800 md:backdrop-blur-md"
           >
             {SERVER_TYPES.map((type) => (
               <button
@@ -430,13 +430,12 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
             animate="visible"
             exit="hidden"
             variants={{
-              hidden: { opacity: 0, scale: 0.99 },
+              hidden: { opacity: 0 },
               visible: {
                 opacity: 1,
-                scale: 1,
                 transition: {
-                  staggerChildren: 0.02,
-                  duration: 0.2
+                  staggerChildren: isMobile ? 0 : 0.015,
+                  duration: 0.18
                 }
               }
             }}
@@ -447,7 +446,7 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
               <motion.div
                 key={server.id}
                 variants={{
-                  hidden: { opacity: 0, y: 10 },
+                  hidden: { opacity: 0, y: isMobile ? 0 : 8 },
                   visible: { opacity: 1, y: 0 }
                 }}
               >
@@ -459,7 +458,7 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
       </AnimatePresence>
 
       {!loading && paginatedServers.length < processedServers.length && (
-        <FramerIn delay={0.4} className="mt-6 md:mt-8 flex justify-center pb-8">
+        <FramerIn delay={0} className="mt-6 md:mt-8 flex justify-center pb-8">
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}

@@ -80,10 +80,10 @@ export function AboutPage() {
           transition={{ duration: 1.5 }}
           src={aboutHero}
           alt="About Hero"
-          className="w-full h-full object-cover object-top md:object-center z-0 will-change-[opacity,transform]"
+          className={`w-full h-full object-cover object-top md:object-center z-0 ${isMobile ? '' : 'will-change-[opacity,transform]'}`}
           fetchPriority="high"
           loading="eager"
-          decoding="sync"
+          decoding="async"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[#050805]/90 z-10"></div>
       </header>
@@ -219,7 +219,7 @@ export function AboutPage() {
                     <Link
                       key={i}
                       to={item.id ? `/servers?category=${item.id}` : '/servers'}
-                      className="bg-[#050805]/80 backdrop-blur-sm border border-white/5 px-4 py-3 rounded-xl flex items-center gap-3 group/item transition-all duration-300 font-headline shadow-sm hover:border-zinc-700 hover:shadow-md"
+                      className="bg-[#050805]/90 md:bg-[#050805]/80 md:backdrop-blur-sm border border-white/5 px-4 py-3 rounded-xl flex items-center gap-3 group/item transition-all duration-300 font-headline shadow-sm hover:border-zinc-700 hover:shadow-md"
                     >
                       <div className="w-8 h-8 flex items-center justify-center shrink-0 overflow-hidden">
                         <img src={item.icon} alt={item.name} className="w-6 h-6 md:w-7 md:h-7 object-contain group-hover/item:scale-110 transition-transform duration-300" loading="lazy" decoding="async" />

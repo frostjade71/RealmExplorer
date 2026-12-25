@@ -70,9 +70,14 @@ export function HomePage() {
   const { data: introSetting, isLoading: isIntroLoading } = useSiteSetting('homepage_intro')
   const introData = introSetting?.value as {word: string, color: string}[] | undefined
   const isIntroReady = !isIntroLoading && introSetting !== undefined
-  const { data: showcaseCardsSetting } = useSiteSetting('homepage_showcase_cards')
-  const showcaseCardIds = (showcaseCardsSetting?.value as string[]) || []
-  const { data: manualShowcaseServers = [] } = useServersByIds(showcaseCardIds.length > 0 ? showcaseCardIds : undefined)
+  const { data: showcaseCardsSetting, isLoading: isShowcaseSettingLoading } = useSiteSetting('homepage_showcase_cards')
+  const showcaseCardIds = useMemo(
+    () => (showcaseCardsSetting?.value as string[]) || [],
+    [showcaseCardsSetting]
+  )
+  const { data: manualShowcaseServers = [], isLoading: isManualShowcaseLoading } = useServersByIds(
+    showcaseCardIds.length > 0 ? showcaseCardIds : undefined
+  )
 
   // local cache and background revalidation
   const { data: coverSetting } = useSiteSetting('homepage_cover')
@@ -149,7 +154,12 @@ export function HomePage() {
     mouseY.set(0)
   }
 
-  const isCarouselDataReady = !isTopVotedLoading && !isOtmLoading
+  const hasManualServers = showcaseCardIds.length > 0 && manualShowcaseServers.length > 0
+  const isCarouselLoading =
+    isShowcaseSettingLoading ||
+    (showcaseCardIds.length > 0 && isManualShowcaseLoading) ||
+    (!hasManualServers && (isTopVotedLoading || isOtmLoading))
+  const isCarouselDataReady = !isCarouselLoading
 
   // 6 carousel cards composed of:
   // - Top 3 main votes
@@ -309,7 +319,7 @@ export function HomePage() {
           fetchPriority={!activeCoverUrl ? "high" : "low"}
           loading="eager"
           decoding="sync"
-          className="absolute inset-0 w-full h-full object-cover object-[38%_center] z-0 block will-change-[opacity,transform]"
+          className={`absolute inset-0 w-full h-full object-cover object-[38%_center] z-0 block ${isMobile ? '' : 'will-change-[opacity,transform]'}`}
         />
 
         <AnimatePresence>
@@ -326,7 +336,7 @@ export function HomePage() {
               fetchPriority="high"
               loading="eager"
               decoding="async"
-              className="absolute inset-0 w-full h-full object-cover object-[38%_center] z-0 block will-change-[opacity,transform] brightness-[0.7]"
+              className={`absolute inset-0 w-full h-full object-cover object-[38%_center] z-0 block brightness-[0.7] ${isMobile ? '' : 'will-change-[opacity,transform]'}`}
             />
           )}
         </AnimatePresence>
@@ -430,6 +440,7 @@ export function HomePage() {
           <FramerIn delay={0.6} className="w-full">
             <ArcFlowCarousel 
               servers={carouselServers} 
+              isLoading={isCarouselLoading}
               autoRotateSpeed={0.035}
               arcOffset={0.42}
               className="w-full h-[480px] sm:h-[540px] md:h-[580px]"
@@ -462,7 +473,7 @@ export function HomePage() {
                 </div>
 
                 <div className="relative z-10">
-                  <div className={`w-8 h-8 md:w-10 md:h-10 bg-white/10 ${isMobile ? 'backdrop-blur-sm' : 'backdrop-blur-md'} rounded-lg flex items-center justify-center mb-3 md:mb-4 group-hover:bg-realm-green transition-all duration-300`}>
+                  <div className="w-8 h-8 md:w-10 md:h-10 bg-black/45 md:bg-white/10 md:backdrop-blur-sm rounded-lg flex items-center justify-center mb-3 md:mb-4 group-hover:bg-realm-green transition-colors duration-300">
                     <img src={c.icon} alt={c.name} width={24} height={24} loading="lazy" decoding="async" className="w-5 h-5 md:w-6 md:h-6 object-contain" />
                   </div>
                   <h3 className="font-pixel text-sm md:text-base mb-1 text-white drop-shadow-md">{c.name}</h3>
@@ -600,10 +611,10 @@ export function HomePage() {
               <div className="flex flex-wrap items-center gap-3 md:gap-4 mt-8 md:mt-10">
                 <Link 
                   to="/servers?type=realm" 
-                  className="group flex items-center px-5 py-2.5 bg-zinc-800/50 hover:bg-zinc-700/60 text-zinc-200 hover:text-white rounded-lg border border-zinc-700/50 hover:border-zinc-500 transition-all duration-300 font-mojangles tracking-wide text-xs md:text-sm"
+                  className="group flex items-center px-5 py-2.5 bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-2 border-t-white/30 border-l-white/30 border-b-black/90 border-r-black/90 text-white rounded-none font-mojangles tracking-wide text-xs md:text-sm shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
                 >
                   <div className="flex items-center gap-2">
-                    <img src={realmGif} alt="" className="w-4 h-4 object-contain rounded-sm" />
+                    <img src={realmGif} alt="" loading="lazy" decoding="async" className="w-4 h-4 object-contain rounded-sm" />
                     <span>Realms</span>
                   </div>
                   <div className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 ease-in-out whitespace-nowrap opacity-0 group-hover:opacity-100 flex items-center">
@@ -612,10 +623,10 @@ export function HomePage() {
                 </Link>
                 <Link 
                   to="/servers?type=server" 
-                  className="group flex items-center px-5 py-2.5 bg-zinc-800/50 hover:bg-zinc-700/60 text-zinc-200 hover:text-white rounded-lg border border-zinc-700/50 hover:border-zinc-500 transition-all duration-300 font-mojangles tracking-wide text-xs md:text-sm"
+                  className="group flex items-center px-5 py-2.5 bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-2 border-t-white/30 border-l-white/30 border-b-black/90 border-r-black/90 text-white rounded-none font-mojangles tracking-wide text-xs md:text-sm shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
                 >
                   <div className="flex items-center gap-2">
-                    <img src={mcGif} alt="" className="w-4 h-4 object-contain rounded-sm" />
+                    <img src={mcGif} alt="" loading="lazy" decoding="async" className="w-4 h-4 object-contain rounded-sm" />
                     <span>Servers</span>
                   </div>
                   <div className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 ease-in-out whitespace-nowrap opacity-0 group-hover:opacity-100 flex items-center">
@@ -624,7 +635,7 @@ export function HomePage() {
                 </Link>
                 <Link 
                   to="/projects" 
-                  className="group flex items-center px-5 py-2.5 bg-zinc-800/50 hover:bg-zinc-700/60 text-zinc-200 hover:text-white rounded-lg border border-zinc-700/50 hover:border-zinc-500 transition-all duration-300 font-mojangles tracking-wide text-xs md:text-sm"
+                  className="group flex items-center px-5 py-2.5 bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-2 border-t-white/30 border-l-white/30 border-b-black/90 border-r-black/90 text-white rounded-none font-mojangles tracking-wide text-xs md:text-sm shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
                 >
                   <div className="flex items-center gap-2">
                     <Folder className="w-4 h-4" />

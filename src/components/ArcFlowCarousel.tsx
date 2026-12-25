@@ -41,6 +41,7 @@ export interface SmoothSliderItem {
 export interface ArcFlowCarouselProps {
   servers?: Server[];
   items?: SmoothSliderItem[];
+  isLoading?: boolean;
   radiusRatio?: number;
   cardRatio?: number;
   minCardWidth?: number;
@@ -259,6 +260,7 @@ export const fallbackServers: Server[] = [
 export function ArcFlowCarousel({
   servers,
   items,
+  isLoading = false,
   radiusRatio = 1.25,
   cardRatio = 0.18,
   minCardWidth = 180,
@@ -285,11 +287,16 @@ export function ArcFlowCarousel({
 
   const activeServers = servers && servers.length > 0 ? servers : fallbackServers;
   const isServerMode = Boolean(servers || !items);
-  const total = isServerMode ? activeServers.length : (items?.length ?? 0);
+  const showSkeletons = isServerMode && isLoading && (!servers || servers.length === 0);
+  const total = showSkeletons ? 6 : isServerMode ? activeServers.length : (items?.length ?? 0);
 
   const handleBannerError = useImageErrorHandler(directoryHero);
 
   const [slotCount, setSlotCount] = useState(() => Math.max(total, 12));
+  const [isInView, setIsInView] = useState(true);
+  const inViewRef = useRef(true);
+  const docVisibleRef = useRef(typeof document === "undefined" ? true : !document.hidden);
+  const lastZRef = useRef<number[]>([]);
 
   const layoutRef = useRef({
     radius: 900,
@@ -353,7 +360,24 @@ export function ArcFlowCarousel({
       const next = Math.max(total, Math.ceil(needed / total) * total);
       return next === prev ? prev : next;
     });
+
+    for (let i = 0; i < cardRefs.current.length; i += 1) {
+      const card = cardRefs.current[i];
+      if (!card) continue;
+      card.style.width = `${cardWidth}px`;
+      card.style.height = `${cardHeight}px`;
+    }
   }, [arcOffset, cardAspect, cardRatio, maxCardWidth, minCardWidth, overlap, radiusRatio, total]);
+
+  useLayoutEffect(() => {
+    const { cardWidth, cardHeight } = layoutRef.current;
+    for (let i = 0; i < slotCount; i += 1) {
+      const card = cardRefs.current[i];
+      if (!card) continue;
+      card.style.width = `${cardWidth}px`;
+      card.style.height = `${cardHeight}px`;
+    }
+  }, [slotCount]);
 
   useLayoutEffect(() => {
     measure();
@@ -368,6 +392,31 @@ export function ArcFlowCarousel({
     observer.observe(stage);
     return () => observer.disconnect();
   }, [measure]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = entry.isIntersecting;
+        inViewRef.current = visible;
+        setIsInView(visible);
+      },
+      { rootMargin: "120px 0px" }
+    );
+    observer.observe(stage);
+
+    const onVisibilityChange = () => {
+      docVisibleRef.current = !document.hidden;
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
 
   useEffect(() => {
     if (!total) return;
@@ -385,6 +434,8 @@ export function ArcFlowCarousel({
         slotOffsets.length = slotCount;
         slotOffsets.fill(currentRef.current);
       }
+
+      const lastZ = lastZRef.current;
 
       for (let i = 0; i < slotCount; i += 1) {
         const card = cardRefs.current[i];
@@ -420,9 +471,12 @@ export function ArcFlowCarousel({
         const y = centerY - radius * Math.cos(baseAngle) - cardHeight / 2;
 
         card.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${baseAngle}rad)`;
-        card.style.width = `${cardWidth}px`;
-        card.style.height = `${cardHeight}px`;
-        card.style.zIndex = `${Math.round((baseAngle + half) * 1000)}`;
+
+        const nextZ = Math.round((baseAngle + half) * 1000);
+        if (lastZ[i] !== nextZ) {
+          lastZ[i] = nextZ;
+          card.style.zIndex = `${nextZ}`;
+        }
 
         const inner = innerRefs.current[i];
         if (inner && reveal < 1) {
@@ -439,6 +493,8 @@ export function ArcFlowCarousel({
     };
 
     const tick = (_time: number, deltaTime: number) => {
+      if (!inViewRef.current || !docVisibleRef.current) return;
+
       const dt = Math.min(deltaTime, 50) / 1000;
       const rate = draggingRef.current ? DRAG_SMOOTHING : reduceMotion ? DRAG_SMOOTHING : smoothing;
       const lerp = 1 - Math.exp(-rate * dt);
@@ -629,8 +685,8 @@ export function ArcFlowCarousel({
 
         {Array.from({ length: slotCount }, (_, i) => {
           if (isServerMode) {
-            const server = activeServers[i % total];
-            const isPremium = server.profiles?.role === "explorer+";
+            const server = showSkeletons ? null : activeServers[i % total];
+            const isPremium = server?.profiles?.role === "explorer+";
 
             return (
               <div
@@ -638,7 +694,12 @@ export function ArcFlowCarousel({
                 ref={(el) => {
                   cardRefs.current[i] = el;
                 }}
-                className="group absolute top-0 left-0 will-change-transform select-none hover:!z-[9999]"
+                aria-hidden={showSkeletons ? true : undefined}
+                className={
+                  showSkeletons
+                    ? "absolute top-0 left-0 will-change-transform select-none pointer-events-none"
+                    : "group absolute top-0 left-0 will-change-transform select-none hover:!z-[9999]"
+                }
                 style={{ visibility: "hidden" }}
               >
                 <div
@@ -650,7 +711,21 @@ export function ArcFlowCarousel({
                     opacity: reduceMotion ? 1 : 0,
                   }}
                 >
-                  <Link
+                  {showSkeletons || !server ? (
+                    <div
+                      className="relative flex flex-col h-full w-full overflow-hidden rounded-xl border border-white/10 bg-[#141414]"
+                      style={{
+                        boxShadow: neoShadow,
+                      }}
+                    >
+                      <div className={`absolute inset-0 bg-gradient-to-b from-zinc-800/35 via-zinc-900/50 to-zinc-950 ${isInView && !reduceMotion ? "animate-pulse" : ""}`} />
+                      <div className="absolute inset-x-0 bottom-0 p-4 pb-4 sm:p-5 sm:pb-5 flex flex-col items-start gap-2.5 z-10">
+                        <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-zinc-800/80 ring-1 ring-white/10 ${isInView && !reduceMotion ? "animate-pulse" : ""}`} />
+                        <div className={`h-3.5 sm:h-4 w-2/3 rounded bg-zinc-800/80 ${isInView && !reduceMotion ? "animate-pulse" : ""}`} />
+                      </div>
+                    </div>
+                  ) : (
+                    <Link
                     to={`/server/${server.slug || slugify(server.name)}`}
                     onClick={(e) => {
                       if (hasMovedRef.current) {
@@ -660,7 +735,7 @@ export function ArcFlowCarousel({
                     className="block h-full w-full group/card relative select-none transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:z-30"
                     draggable={false}
                   >
-                    {isPremium && (
+                    {isPremium && isInView && !reduceMotion && (
                       <div className="absolute inset-0 z-0 rounded-xl overflow-hidden pointer-events-none p-[1.5px] transition-opacity duration-300 group-hover/card:opacity-100">
                         <div className="absolute inset-[-200%] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_150deg,#FACC15_180deg,transparent_210deg,transparent_360deg)] opacity-40 animate-spin-slow" />
                       </div>
@@ -734,6 +809,7 @@ export function ArcFlowCarousel({
                       </div>
                     </div>
                   </Link>
+                  )}
                 </div>
               </div>
             );

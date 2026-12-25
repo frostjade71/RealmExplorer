@@ -42,13 +42,13 @@ export function TeamPage() {
           alt="Hero Background"
           fetchPriority="high"
           loading="eager"
-          decoding="sync"
-          className="absolute inset-0 w-full h-full object-cover object-[38%_center] z-0 block will-change-[opacity,transform]"
+          decoding="async"
+          className={`absolute inset-0 w-full h-full object-cover object-[38%_center] z-0 block ${isMobile ? '' : 'will-change-[opacity,transform]'}`}
         />
         {/* Overlays */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-zinc-950 z-10"></div>
         
-        <div className="max-w-7xl mx-auto relative z-20 flex flex-col items-center text-center will-change-transform">
+        <div className="max-w-7xl mx-auto relative z-20 flex flex-col items-center text-center">
           <FramerIn delay={0.2}>
             <div className="inline-flex items-center gap-1.5 mb-8">
               <img src={steveIcon} alt="Steve Icon" fetchPriority="high" loading="eager" className="w-4 h-4 object-contain drop-shadow-md" />

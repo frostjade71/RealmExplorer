@@ -339,9 +339,9 @@ export function ProfilePage() {
             transition={{ duration: 0.8 }}
             src={bannerUrl} 
             alt="Profile Banner" 
-            className="w-full h-full object-cover will-change-[transform] absolute inset-0"
+            className={`w-full h-full object-cover absolute inset-0 ${isMobile ? '' : 'will-change-[transform]'}`}
             fetchPriority="high"
-            decoding="sync"
+            decoding="async"
             loading="eager"
           />
         ) : (
@@ -349,7 +349,7 @@ export function ProfilePage() {
             initial={isMobile ? {} : { scale: 1.05 }}
             animate={isMobile ? {} : { scale: 1.1 }}
             style={isMobile ? undefined : { x: springX, y: springY }}
-            className="w-full h-full bg-gradient-to-br from-zinc-900 via-zinc-950 to-black relative will-change-[transform] absolute inset-0"
+            className={`w-full h-full bg-gradient-to-br from-zinc-900 via-zinc-950 to-black absolute inset-0 ${isMobile ? '' : 'will-change-[transform]'}`}
           >
             <div className="absolute inset-0 opacity-10 pixel-grid pointer-events-none"></div>
           </motion.div>
@@ -390,7 +390,7 @@ export function ProfilePage() {
                 alt={profile.discord_username || ''} 
                 className={`w-full h-full object-cover p-1 ${profile.discord_avatar_decoration && !decorationHidden ? 'rounded-full' : ''}`}
                 fetchPriority="high"
-                decoding="sync"
+                decoding="async"
                 loading="eager"
                 width={112}
                 height={112}
@@ -658,7 +658,7 @@ export function ProfilePage() {
                 />
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4 will-change-transform">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
                 {allListings.map(listing => (
                   <div key={`${listing._listingType}-${listing.id}`}>
                     {listing._listingType === 'server' ? (

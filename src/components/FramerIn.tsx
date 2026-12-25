@@ -1,5 +1,5 @@
 import React, { type ReactNode, useMemo } from 'react'
-import { motion, type Variants } from 'framer-motion'
+import { motion, useReducedMotion, type Variants } from 'framer-motion'
 import { useIsMobile } from '../hooks/useMediaQuery'
 
 interface FramerInProps {
@@ -11,32 +11,34 @@ interface FramerInProps {
 
 export function FramerIn({ children, delay = 0, className = '', viewOnce = true }: FramerInProps) {
   const isMobile = useIsMobile()
-  
+  const prefersReducedMotion = useReducedMotion()
+
   const variants: Variants = useMemo(() => ({
-    hidden: { 
-      opacity: 0, 
-      y: isMobile ? 15 : 30 
-    },
+    hidden: prefersReducedMotion
+      ? { opacity: 1, y: 0 }
+      : { opacity: 0, y: isMobile ? 12 : 24 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: {
-        type: isMobile ? 'tween' : 'spring',
-        duration: isMobile ? 0.4 : 0.6,
-        ease: 'easeOut',
-        damping: 20,
-        stiffness: 100,
-      },
+      transition: prefersReducedMotion
+        ? { duration: 0 }
+        : {
+            type: isMobile ? 'tween' : 'spring',
+            duration: isMobile ? 0.35 : 0.55,
+            ease: 'easeOut',
+            damping: 22,
+            stiffness: 110,
+          },
     },
-  }), [isMobile])
+  }), [isMobile, prefersReducedMotion])
 
   return (
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: viewOnce, margin: isMobile ? "-20px" : "-100px" }}
+      viewport={{ once: viewOnce, margin: isMobile ? "-16px" : "-80px" }}
       variants={variants}
-      transition={{ delay }}
+      transition={{ delay: prefersReducedMotion ? 0 : delay }}
       className={className}
     >
       {children}
@@ -50,40 +52,44 @@ interface FramerInListProps {
   className?: string
 }
 
-export function FramerInList({ children, staggerDelay = 0.1, className = '' }: FramerInListProps) {
+export function FramerInList({ children, staggerDelay = 0.08, className = '' }: FramerInListProps) {
   const isMobile = useIsMobile()
-  
-  const containerVariants = {
-    hidden: { opacity: 0 },
+  const prefersReducedMotion = useReducedMotion()
+
+  const containerVariants: Variants = useMemo(() => ({
+    hidden: prefersReducedMotion ? { opacity: 1 } : { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: isMobile ? staggerDelay * 0.5 : staggerDelay,
+        staggerChildren: prefersReducedMotion ? 0 : isMobile ? staggerDelay * 0.4 : staggerDelay,
       },
     },
-  }
+  }), [isMobile, prefersReducedMotion, staggerDelay])
 
   const itemVariants: Variants = useMemo(() => ({
-    hidden: { 
-      opacity: 0, 
-      y: isMobile ? 10 : 20 
-    },
+    hidden: prefersReducedMotion
+      ? { opacity: 1, y: 0 }
+      : { opacity: 0, y: isMobile ? 10 : 18 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: {
-        type: isMobile ? 'tween' : 'spring',
-        duration: isMobile ? 0.3 : 0.5,
-        ease: 'easeOut'
-      },
+      transition: prefersReducedMotion
+        ? { duration: 0 }
+        : {
+            type: isMobile ? 'tween' : 'spring',
+            duration: isMobile ? 0.28 : 0.45,
+            ease: 'easeOut',
+            damping: 22,
+            stiffness: 120,
+          },
     },
-  }), [isMobile])
+  }), [isMobile, prefersReducedMotion])
 
   return (
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: isMobile ? "-20px" : "-50px" }}
+      viewport={{ once: true, margin: isMobile ? "-16px" : "-40px" }}
       variants={containerVariants}
       className={className}
     >

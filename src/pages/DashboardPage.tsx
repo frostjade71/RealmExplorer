@@ -542,12 +542,12 @@ export function DashboardPage() {
             visible: {
               opacity: 1,
               transition: {
-                staggerChildren: 0.05,
-                delayChildren: 0.4
+                staggerChildren: isMobile ? 0 : 0.03,
+                delayChildren: isMobile ? 0 : 0.15
               }
             }
           }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4 will-change-transform"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4"
         >
           {servers.map(server => {
             const isSponsored = server.is_sponsored && server.sponsored_until && new Date(server.sponsored_until) > new Date();
@@ -622,9 +622,9 @@ export function DashboardPage() {
             animate="visible"
             variants={{
               hidden: { opacity: 0 },
-              visible: { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 0.4 } }
+              visible: { opacity: 1, transition: { staggerChildren: isMobile ? 0 : 0.03, delayChildren: isMobile ? 0 : 0.15 } }
             }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4 will-change-transform"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4"
           >
             {projects.map((project: any) => (
               <motion.div key={project.id} variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="relative">
@@ -681,9 +681,9 @@ export function DashboardPage() {
               animate="visible"
               variants={{
                 hidden: { opacity: 0 },
-                visible: { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 0.2 } }
+                visible: { opacity: 1, transition: { staggerChildren: isMobile ? 0 : 0.03, delayChildren: isMobile ? 0 : 0.1 } }
               }}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4 will-change-transform"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4"
             >
               {[
                 ...savedServers.map((s: any) => ({ ...s, _isServer: true })),

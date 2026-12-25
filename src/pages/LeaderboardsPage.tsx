@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { Star, ThumbsUp, Medal } from 'lucide-react'
 import { useServers } from '../hooks/queries'
@@ -50,6 +51,36 @@ function RankTrend({ current, previous }: { current: number, previous?: number |
 
 export function LeaderboardsPage() {
   const isMobile = useIsMobile()
+  const heroVideoRef = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    const video = heroVideoRef.current
+    if (!video) return
+
+    let isVisible = true
+    const syncPlayback = () => {
+      if (isVisible && !document.hidden) {
+        video.play().catch(() => {})
+      } else {
+        video.pause()
+      }
+    }
+
+    const observer = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([entry]) => {
+          isVisible = entry.isIntersecting
+          syncPlayback()
+        }, { rootMargin: '100px 0px' })
+      : null
+
+    observer?.observe(video)
+    document.addEventListener('visibilitychange', syncPlayback)
+
+    return () => {
+      observer?.disconnect()
+      document.removeEventListener('visibilitychange', syncPlayback)
+    }
+  }, [])
   const { data: topVoted = [], isLoading: loadingVotes } = useServers({ sortBy: 'votes', limit: 20 })
   const { data: topRated = [], isLoading: loadingRated } = useServers({ sortBy: 'rating', limit: 20 })
 
@@ -69,6 +100,7 @@ export function LeaderboardsPage() {
       {/* Hero Section */}
       <header className="relative pt-32 pb-16 px-8 overflow-hidden min-h-[50vh] flex flex-col items-center justify-center bg-zinc-950">
         <motion.video 
+          ref={heroVideoRef}
           initial={isMobile ? { opacity: 0 } : { scale: 1.1, opacity: 0 }}
           animate={isMobile ? { opacity: 0.5 } : { scale: 1, opacity: 0.5 }}
           transition={{ duration: 1.5, ease: "easeOut" }}
@@ -77,11 +109,11 @@ export function LeaderboardsPage() {
           loop 
           muted 
           playsInline
-          className="absolute inset-0 w-full h-full object-cover z-0 block will-change-[opacity,transform]"
+          className={`absolute inset-0 w-full h-full object-cover z-0 block ${isMobile ? '' : 'will-change-[opacity,transform]'}`}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-green-950/90 z-10"></div>
         
-        <div className="max-w-7xl mx-auto w-full relative z-20 flex flex-col items-center will-change-transform">
+        <div className="max-w-7xl mx-auto w-full relative z-20 flex flex-col items-center">
             <FramerIn>
                 <div className="inline-flex items-center gap-2 mb-6">
                      <img src={medalGif} alt="Medalla Icon" fetchPriority="high" loading="eager" className="w-5 h-5 object-contain drop-shadow-md" />
@@ -133,7 +165,7 @@ export function LeaderboardsPage() {
                                 />
                                 <Medal className="absolute -bottom-1 -right-1 md:-bottom-2 md:-right-2 w-3 h-3 md:w-6 md:h-6 text-zinc-400 drop-shadow-lg" />
                             </div>
-                            <div className={`h-14 md:h-20 w-full bg-gradient-to-b from-zinc-400/20 to-zinc-400/5 ${isMobile ? 'backdrop-blur-sm' : 'backdrop-blur-md'} border-t-2 border-zinc-400/30 rounded-t-sm md:rounded-t-md flex flex-col items-center justify-center p-1 md:p-2`}>
+                            <div className="h-14 md:h-20 w-full bg-gradient-to-b from-zinc-400/20 to-zinc-400/5 md:backdrop-blur-md border-t-2 border-zinc-400/30 rounded-t-sm md:rounded-t-md flex flex-col items-center justify-center p-1 md:p-2">
                                 <span className="text-white font-pixel text-[6px] md:text-[9px] text-center line-clamp-1 mb-0.5">{podium[1].name}</span>
                                 <div className="flex items-center gap-1 md:gap-1.5 text-zinc-400 font-headline text-[5px] md:text-[8px] uppercase tracking-widest font-bold">
                                     <ThumbsUp className="w-1.5 h-1.5 md:w-2 md:h-2" />
@@ -158,7 +190,7 @@ export function LeaderboardsPage() {
                                 />
                                 <Medal className="absolute -bottom-1.5 -right-1.5 md:-bottom-3 md:-right-3 w-4 h-4 md:w-8 md:h-8 text-yellow-500 drop-shadow-[0_0_15px_rgba(234,179,8,0.5)]" />
                             </div>
-                            <div className={`h-20 md:h-28 w-full bg-gradient-to-b from-yellow-500/30 to-yellow-500/5 ${isMobile ? 'backdrop-blur-sm' : 'backdrop-blur-md'} border-t-2 border-yellow-500/40 rounded-t-md md:rounded-t-lg flex flex-col items-center justify-center p-2 md:p-4`}>
+                            <div className="h-20 md:h-28 w-full bg-gradient-to-b from-yellow-500/30 to-yellow-500/5 md:backdrop-blur-md border-t-2 border-yellow-500/40 rounded-t-md md:rounded-t-lg flex flex-col items-center justify-center p-2 md:p-4">
                                 <span className="text-white font-pixel text-[8px] md:text-xs text-center line-clamp-1 mb-1 md:mb-1.5">{podium[0].name}</span>
                                 <div className="flex items-center gap-1 md:gap-2 text-yellow-500 font-headline text-[7px] md:text-[9px] uppercase tracking-widest font-black">
                                     <ThumbsUp className="w-2 h-2 md:w-3 md:h-3" />
@@ -183,7 +215,7 @@ export function LeaderboardsPage() {
                                 />
                                 <Medal className="absolute -bottom-1 -right-1 md:-bottom-2 md:-right-2 w-2.5 h-2.5 md:w-5 md:h-5 text-orange-700 drop-shadow-lg" />
                             </div>
-                            <div className={`h-10 md:h-14 w-full bg-gradient-to-b from-orange-700/20 to-orange-700/5 ${isMobile ? 'backdrop-blur-sm' : 'backdrop-blur-md'} border-t-2 border-orange-700/30 rounded-t-sm md:rounded-t-md flex flex-col items-center justify-center p-1 md:p-1.5`}>
+                            <div className="h-10 md:h-14 w-full bg-gradient-to-b from-orange-700/20 to-orange-700/5 md:backdrop-blur-md border-t-2 border-orange-700/30 rounded-t-sm md:rounded-t-md flex flex-col items-center justify-center p-1 md:p-1.5">
                                 <span className="text-white font-pixel text-[5px] md:text-[8px] text-center line-clamp-1">{podium[2].name}</span>
                                 <div className="flex items-center gap-0.5 md:gap-1 text-orange-700 font-headline text-[5px] md:text-[7px] uppercase tracking-widest font-bold">
                                     <ThumbsUp className="w-1 md:w-1.5 h-1 md:h-1.5" />

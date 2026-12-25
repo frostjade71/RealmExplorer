@@ -1,7 +1,8 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import type { Server } from '../types'
 import { CategoryBadge } from './CategoryBadge'
-import { motion, type Variants } from 'framer-motion'
+import { motion, useInView, useReducedMotion, type Variants } from 'framer-motion'
 import { slugify } from '../lib/urlUtils'
 import directoryHero from '../assets/hero/directoryhero.jpg'
 import { Server as ServerIcon, Box, WifiOff } from 'lucide-react'
@@ -20,6 +21,11 @@ export function SponsorServerCard({
   showRole?: boolean,
   priority?: boolean
 }) {
+  const cardRef = useRef<HTMLAnchorElement>(null)
+  const isInView = useInView(cardRef, { margin: '150px 0px' })
+  const prefersReducedMotion = useReducedMotion()
+  const shouldAnimate = isInView && !prefersReducedMotion
+
   const statusInfo = {
     approved: { label: 'Active', bg: 'bg-realm-green/10', text: 'text-realm-green' },
     pending: { label: 'Pending', bg: 'bg-yellow-500/10', text: 'text-yellow-500' },
@@ -49,21 +55,23 @@ export function SponsorServerCard({
   }
 
   return (
-    <Link to={`/server/${server.slug || slugify(server.name)}`} className="block h-full group relative">
+    <Link ref={cardRef} to={`/server/${server.slug || slugify(server.name)}`} className="block h-full group relative">
       <div className="absolute inset-0 z-0 rounded-xl overflow-hidden pointer-events-none p-[1.5px]">
-        <div className={`absolute inset-0 bg-gradient-to-r ${theme.glow} rounded-xl blur-md opacity-75 group-hover:opacity-100 transition-opacity duration-300`} />
-        <div
-          className={`absolute inset-[-200%] opacity-100 animate-spin-slow`}
-          style={{ background: `conic-gradient(from 0deg, transparent 0deg, transparent 120deg, ${theme.conic1} 180deg, ${theme.conic2} 240deg, transparent 300deg, transparent 360deg)` }}
-        />
+        <div className={`absolute inset-0 bg-gradient-to-r ${theme.glow} rounded-xl md:blur-md opacity-60 md:opacity-75 group-hover:opacity-100 transition-opacity duration-300`} />
+        {shouldAnimate && (
+          <div
+            className="absolute inset-[-200%] opacity-100 animate-spin-slow"
+            style={{ background: `conic-gradient(from 0deg, transparent 0deg, transparent 120deg, ${theme.conic1} 180deg, ${theme.conic2} 240deg, transparent 300deg, transparent 360deg)` }}
+          />
+        )}
       </div>
 
       <motion.div 
         variants={cardVariants}
         initial="initial"
-        whileHover="hover"
-        whileTap="tap"
-        className={`bg-[#121212] border ${theme.border} rounded-xl flex flex-col h-full min-h-[350px] md:min-h-[380px] overflow-hidden relative cursor-pointer shadow-xl transition-colors duration-200 z-10 m-[1.5px] backdrop-blur-sm`}
+        whileHover={prefersReducedMotion ? undefined : 'hover'}
+        whileTap={prefersReducedMotion ? undefined : 'tap'}
+        className={`bg-[#121212] border ${theme.border} rounded-xl flex flex-col h-full min-h-[350px] md:min-h-[380px] overflow-hidden relative cursor-pointer shadow-xl transition-colors duration-200 z-10 m-[1.5px]`}
       >
         <motion.div 
           variants={shineVariants}
@@ -75,8 +83,10 @@ export function SponsorServerCard({
             src={server.banner_url || directoryHero} 
             alt={`${server.name} banner`} 
             loading={priority ? 'eager' : 'lazy'}
-            decoding={priority ? 'sync' : 'async'}
+            decoding="async"
             fetchPriority={priority ? 'high' : 'auto'}
+            width={400}
+            height={112}
             onError={(e) => {
               const img = e.currentTarget;
               if (img.src !== directoryHero) img.src = directoryHero;
@@ -86,7 +96,7 @@ export function SponsorServerCard({
           <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-black/20 to-transparent pointer-events-none" />
 
           {server.type === 'server' && server.online_players !== undefined && server.online_players !== null && (
-            <div className={`absolute top-2 right-2 z-20 flex items-center gap-1.5 bg-black/75 border ${theme.border} px-2 py-1 rounded-md backdrop-blur-md shadow-md`}>
+            <div className={`absolute top-2 right-2 z-20 flex items-center gap-1.5 bg-black/80 md:bg-black/75 border ${theme.border} px-2 py-1 rounded-md md:backdrop-blur-md shadow-md`}>
               {server.online_players === -1 ? (
                 <div className="flex items-center gap-1 text-red-500/80" title="Offline">
                   <WifiOff className="w-3 h-3" />
@@ -97,7 +107,9 @@ export function SponsorServerCard({
               ) : (
                 <div className="flex items-center gap-1.5">
                   <div className="relative flex h-1.5 w-1.5 md:h-2 md:w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-realm-green opacity-75" />
+                    {shouldAnimate && (
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-realm-green opacity-75" />
+                    )}
                     <span className="relative inline-flex rounded-full h-1.5 w-1.5 md:h-2 md:w-2 bg-realm-green" />
                   </div>
                   <span className="text-[10px] md:text-xs font-bold leading-none text-white">
@@ -117,7 +129,7 @@ export function SponsorServerCard({
             className={`w-14 h-14 md:w-16 md:h-16 -mt-7 md:-mt-8 mb-3 bg-zinc-900 rounded-xl overflow-hidden flex-shrink-0 border-2 shadow-lg z-20 ${theme.borderAccent}`}
           >
             {server.icon_url ? (
-              <img src={server.icon_url} alt={server.name} loading={priority ? 'eager' : 'lazy'} decoding={priority ? 'sync' : 'async'} fetchPriority={priority ? 'high' : 'auto'} className="w-full h-full object-cover"
+              <img src={server.icon_url} alt={server.name} loading={priority ? 'eager' : 'lazy'} decoding="async" fetchPriority={priority ? 'high' : 'auto'} width={64} height={64} className="w-full h-full object-cover"
                 onError={(e) => {
                   const img = e.currentTarget;
                   const fallback = img.nextElementSibling as HTMLElement | null;

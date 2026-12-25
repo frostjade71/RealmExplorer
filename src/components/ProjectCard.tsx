@@ -57,9 +57,6 @@ export function ProjectCard({
     ? `/server/${project.slug || slugify(project.name)}`
     : `/projects/${project.slug || slugify(project.name)}`;
 
-  // Neomorphism shadow values
-  const neoShadow = '6px 6px 14px rgba(0,0,0,0.55), -6px -6px 14px rgba(255,255,255,0.03)'
-  const neoShadowHover = '8px 8px 20px rgba(0,0,0,0.65), -8px -8px 20px rgba(255,255,255,0.045)'
   const neoInset = 'inset 2px 2px 5px rgba(0,0,0,0.4), inset -2px -2px 5px rgba(255,255,255,0.03)'
 
   return (
@@ -69,25 +66,14 @@ export function ProjectCard({
         initial="initial"
         whileHover="hover"
         whileTap="tap"
-        className={`bg-[#121212] border border-transparent rounded-xl flex flex-col h-full min-h-[350px] md:min-h-[380px] overflow-hidden relative cursor-pointer transition-shadow duration-300 z-10`}
-        style={{
-          boxShadow: neoShadow,
-        }}
-        onHoverStart={(e) => {
-          const el = e.target as HTMLElement
-          if (el) el.style.boxShadow = neoShadowHover
-        }}
-        onHoverEnd={(e) => {
-          const el = e.target as HTMLElement
-          if (el) el.style.boxShadow = neoShadow
-        }}
+        className="bg-[#121212] border border-transparent rounded-xl flex flex-col h-full min-h-[350px] md:min-h-[380px] overflow-hidden relative cursor-pointer transition-shadow duration-300 z-10 shadow-[6px_6px_14px_rgba(0,0,0,0.55),-6px_-6px_14px_rgba(255,255,255,0.03)] hover:shadow-[8px_8px_20px_rgba(0,0,0,0.65),-8px_-8px_20px_rgba(255,255,255,0.045)]"
       >
         <div className="relative h-28 md:h-32 w-full overflow-hidden bg-zinc-900/60 flex-shrink-0 rounded-t-xl">
           <img 
             src={project.banner_url || (project.gallery && project.gallery.length > 0 ? project.gallery[0] : directoryHero)} 
             alt={`${project.name} banner`} 
             loading={priority ? 'eager' : 'lazy'}
-            decoding={priority ? 'sync' : 'async'}
+            decoding="async"
             fetchPriority={priority ? 'high' : 'auto'}
             width={400}
             height={128}
@@ -151,7 +137,7 @@ export function ProjectCard({
             }}
           >
             {project.icon_url ? (
-              <img src={project.icon_url} alt={project.name} loading={priority ? 'eager' : 'lazy'} decoding={priority ? 'sync' : 'async'} fetchPriority={priority ? 'high' : 'auto'} width={64} height={64} className="w-full h-full object-cover" />
+              <img src={project.icon_url} alt={project.name} loading={priority ? 'eager' : 'lazy'} decoding="async" fetchPriority={priority ? 'high' : 'auto'} width={64} height={64} className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-zinc-600 font-pixel text-xs">
                 {project.name.substring(0, 2).toUpperCase()}

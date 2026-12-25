@@ -161,7 +161,7 @@ export function BlogPostDetailPage() {
             <div className="w-full lg:w-1/2 flex-shrink-0 lg:sticky lg:top-24 self-start">
               <FramerIn delay={0.15}>
                 <div className="aspect-video rounded-2xl overflow-hidden bg-white/[0.02] border border-white/10 shadow-3xl relative flex items-center justify-center">
-                  <img src={post.image_url} alt="" fetchPriority="high" loading="eager" decoding="sync" className="max-w-full max-h-full object-contain" />
+                  <img src={post.image_url} alt="" fetchPriority="high" loading="eager" decoding="async" className="max-w-full max-h-full object-contain" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
                 </div>
               </FramerIn>

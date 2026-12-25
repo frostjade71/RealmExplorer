@@ -471,8 +471,7 @@ export function ServerDetailPage() {
           style={{ 
             backgroundImage: `url(${goldenBg})`,
             backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundAttachment: 'fixed'
+            backgroundPosition: 'center'
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black" />
@@ -491,10 +490,10 @@ export function ServerDetailPage() {
               transition={{ duration: 0.8 }}
               src={server.banner_url} 
               alt="Banner" 
-              className="w-full h-full object-cover will-change-[opacity,transform] absolute inset-0" 
+              className={`w-full h-full object-cover absolute inset-0 ${isMobile ? '' : 'will-change-[opacity,transform]'}`}
               fetchPriority="high"
               loading="eager"
-              decoding="sync"
+              decoding="async"
              />
           ) : (
              <div className="w-full h-full pixel-grid opacity-20"></div>
@@ -503,9 +502,9 @@ export function ServerDetailPage() {
       </FramerIn>
 
       {/* Header Info */}
-      <div className={`bg-zinc-950 rounded-b-xl px-5 pb-5 pt-3 md:px-8 md:pb-8 md:pt-4 mb-4 md:mb-4 flex flex-col md:flex-row gap-4 md:gap-6 items-start relative z-30 -mt-4 will-change-transform ${isPremium ? 'border-x-2 border-b-2 border-[#f2a929]' : 'border-x border-b border-zinc-800 shadow-xl'}`}>
+      <div className={`bg-zinc-950 rounded-b-xl px-5 pb-5 pt-3 md:px-8 md:pb-8 md:pt-4 mb-4 md:mb-4 flex flex-col md:flex-row gap-4 md:gap-6 items-start relative z-30 -mt-4 ${isPremium ? 'border-x-2 border-b-2 border-[#f2a929]' : 'border-x border-b border-zinc-800 shadow-xl'}`}>
         <div className="relative -mt-8 md:-mt-8 z-10 flex-shrink-0">
-          <div className={`w-20 h-20 md:w-24 md:h-24 bg-zinc-900 rounded-xl overflow-hidden border-4 ${isPremium ? 'border-transparent' : 'border-zinc-950'} shadow-lg will-change-transform relative z-10`}>
+          <div className={`w-20 h-20 md:w-24 md:h-24 bg-zinc-900 rounded-xl overflow-hidden border-4 ${isPremium ? 'border-transparent' : 'border-zinc-950'} shadow-lg relative z-10`}>
             {server.icon_url ? (
               <img src={server.icon_url} alt="Icon" fetchPriority="high" loading="eager" className="w-full h-full object-cover" />
             ) : (
@@ -920,7 +919,8 @@ export function ServerDetailPage() {
                       opacity: { duration: 0.2 },
                     }}
                     loading="lazy"
-                    className="w-full h-full object-cover will-change-transform"
+                    decoding="async"
+                    className={`w-full h-full object-cover ${isMobile ? '' : 'will-change-transform'}`}
                     alt={`Gallery ${activeImageIndex + 1}`}
                   />
                 </AnimatePresence>
@@ -968,7 +968,7 @@ export function ServerDetailPage() {
                     onClick={() => goToImage(i)}
                     className={`aspect-square rounded-lg overflow-hidden border-2 transition-all ${i === activeImageIndex ? 'border-realm-green ring-4 ring-realm-green/10' : 'border-zinc-800 hover:border-zinc-700'}`}
                   >
-                    <img src={url} loading="lazy" alt={`Thumb ${i + 1}`} className={`w-full h-full object-cover ${i === activeImageIndex ? 'opacity-100' : 'opacity-40 hover:opacity-100 transition-opacity'}`} />
+                    <img src={url} loading="lazy" decoding="async" alt={`Thumb ${i + 1}`} className={`w-full h-full object-cover ${i === activeImageIndex ? 'opacity-100' : 'opacity-40 hover:opacity-100 transition-opacity'}`} />
                   </button>
                 ))}
               </div>
@@ -1238,6 +1238,8 @@ export function ServerDetailPage() {
                     <img 
                       src={badge.image_url.startsWith('http') ? badge.image_url : (badge.image_url.includes('/') ? `/${badge.image_url}` : `/badges/${badge.image_url}`)} 
                       alt={badge.name} 
+                      loading="lazy"
+                      decoding="async"
                       className="w-7 h-7 md:w-9 md:h-9 object-contain drop-shadow-md hover:scale-110 transition-transform"
                     />
                     
@@ -1320,9 +1322,10 @@ export function ServerDetailPage() {
                   const isOwnReview = Boolean(user && rating.user_id === user.id)
                   return (
                     <motion.div 
-                      initial={{ opacity: 0, x: -20 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
+                      initial={{ opacity: 0, y: isMobile ? 8 : 0, x: isMobile ? 0 : -16 }}
+                      whileInView={{ opacity: 1, y: 0, x: 0 }}
+                      viewport={{ once: true, margin: '-20px' }}
+                      transition={{ duration: isMobile ? 0.25 : 0.35, ease: 'easeOut' }}
                       key={rating.id} 
                       className="bg-zinc-950 border border-zinc-800 p-5 md:p-6 rounded-xl space-y-3 relative min-h-[90px]"
                     >
@@ -1393,9 +1396,10 @@ export function ServerDetailPage() {
                 {/* Call to action item: only show if user hasn't rated yet */}
                 {(!user || !ratings.some((r: any) => r.user_id === user.id)) && (
                   <motion.div 
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
+                    initial={{ opacity: 0, y: isMobile ? 8 : 0, x: isMobile ? 0 : -16 }}
+                    whileInView={{ opacity: 1, y: 0, x: 0 }}
+                    viewport={{ once: true, margin: '-20px' }}
+                    transition={{ duration: isMobile ? 0.25 : 0.35, ease: 'easeOut' }}
                     onClick={() => {
                       if (!user) {
                         toast.error('Login Required', { description: 'You must be logged in to review a listing.' })
@@ -1540,7 +1544,7 @@ export function ServerDetailPage() {
                           />
                           <Medal className="absolute -bottom-1 -right-1 w-3.5 h-3.5 text-zinc-400 drop-shadow-lg" />
                         </div>
-                        <div className="h-14 w-full bg-gradient-to-b from-zinc-400/20 to-zinc-400/5 backdrop-blur-sm border-t-2 border-zinc-400/30 rounded-t-md flex flex-col items-center justify-center p-1.5">
+                        <div className="h-14 w-full bg-gradient-to-b from-zinc-400/20 to-zinc-400/5 md:backdrop-blur-sm border-t-2 border-zinc-400/30 rounded-t-md flex flex-col items-center justify-center p-1.5">
                           <span className="text-white font-pixel text-[7px] text-center line-clamp-1 mb-0.5 w-full">
                             {topVoters[1].minecraft_username}
                           </span>
@@ -1569,7 +1573,7 @@ export function ServerDetailPage() {
                           />
                           <Medal className="absolute -bottom-1.5 -right-1.5 w-4 h-4 text-yellow-500 drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]" />
                         </div>
-                        <div className="h-20 w-full bg-gradient-to-b from-yellow-500/30 to-yellow-500/5 backdrop-blur-sm border-t-2 border-yellow-500/40 rounded-t-lg flex flex-col items-center justify-center p-2">
+                        <div className="h-20 w-full bg-gradient-to-b from-yellow-500/30 to-yellow-500/5 md:backdrop-blur-sm border-t-2 border-yellow-500/40 rounded-t-lg flex flex-col items-center justify-center p-2">
                           <span className="text-white font-pixel text-[8px] text-center line-clamp-1 mb-1 w-full">
                             {topVoters[0].minecraft_username}
                           </span>
@@ -1598,7 +1602,7 @@ export function ServerDetailPage() {
                           />
                           <Medal className="absolute -bottom-1 -right-1 w-3 h-3 text-orange-700 drop-shadow-lg" />
                         </div>
-                        <div className="h-11 w-full bg-gradient-to-b from-orange-700/20 to-orange-700/5 backdrop-blur-sm border-t-2 border-orange-700/30 rounded-t-md flex flex-col items-center justify-center p-1">
+                        <div className="h-11 w-full bg-gradient-to-b from-orange-700/20 to-orange-700/5 md:backdrop-blur-sm border-t-2 border-orange-700/30 rounded-t-md flex flex-col items-center justify-center p-1">
                           <span className="text-white font-pixel text-[6.5px] text-center line-clamp-1 mb-0.5 w-full">
                             {topVoters[2].minecraft_username}
                           </span>

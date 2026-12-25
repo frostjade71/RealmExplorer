@@ -373,9 +373,9 @@ export function ProjectDetailPage() {
                 width={1280} 
                 height={320} 
                 fetchPriority="high" 
-                decoding="sync" 
+                decoding="async" 
                 loading="eager" 
-                className="w-full h-full object-cover blur-sm will-change-[opacity,transform] absolute inset-0" 
+                className={`w-full h-full object-cover blur-sm absolute inset-0 ${isMobile ? '' : 'will-change-[opacity,transform]'}`}
               />
             ) : project.icon_url ? (
               <motion.img 
@@ -388,9 +388,9 @@ export function ProjectDetailPage() {
                 width={1280} 
                 height={320} 
                 fetchPriority="high" 
-                decoding="sync" 
+                decoding="async" 
                 loading="eager" 
-                className="w-full h-full object-cover blur-md will-change-[opacity,transform] absolute inset-0" 
+                className={`w-full h-full object-cover blur-md absolute inset-0 ${isMobile ? '' : 'will-change-[opacity,transform]'}`}
               />
             ) : (
               <div className="w-full h-full pixel-grid opacity-20"></div>
@@ -403,7 +403,7 @@ export function ProjectDetailPage() {
         <div className="relative -mt-10 md:-mt-12 z-10 flex-shrink-0">
           <div className="w-20 h-20 md:w-24 md:h-24 bg-zinc-900 rounded-xl overflow-hidden border-4 border-zinc-950 shadow-lg relative z-10">
             {project.icon_url ? (
-              <img src={project.icon_url} alt="Icon" width={96} height={96} fetchPriority="high" decoding="sync" loading="eager" className="w-full h-full object-cover" />
+              <img src={project.icon_url} alt="Icon" width={96} height={96} fetchPriority="high" decoding="async" loading="eager" className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-zinc-600 font-pixel text-lg md:text-xl">
                 {project.name.substring(0, 2).toUpperCase()}
@@ -494,7 +494,7 @@ export function ProjectDetailPage() {
                 
                 <button 
                   onClick={handleToggleLike}
-                  className={`bg-zinc-900/80 hover:bg-zinc-800/80 border-b-[4px] border-zinc-950 active:border-b-0 active:border-t-[4px] active:border-t-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-sm px-4 py-2.5 md:px-5 md:py-3 rounded-lg transition-all flex-shrink-0 flex items-center justify-center group ${isLiked ? 'text-red-500' : 'text-zinc-400 hover:text-red-500'}`}
+                  className={`bg-zinc-900/90 md:bg-zinc-900/80 hover:bg-zinc-800/80 border-b-[4px] border-zinc-950 active:border-b-0 active:border-t-[4px] active:border-t-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] md:backdrop-blur-sm px-4 py-2.5 md:px-5 md:py-3 rounded-lg transition-all flex-shrink-0 flex items-center justify-center group ${isLiked ? 'text-red-500' : 'text-zinc-400 hover:text-red-500'}`}
                   title="Like"
                 >
                   <Heart className={`w-5 h-5 transition-transform ${isLiked ? 'fill-current text-red-500' : ''}`} />
@@ -502,7 +502,7 @@ export function ProjectDetailPage() {
 
                 <button 
                   onClick={handleToggleSave}
-                  className={`bg-zinc-900/80 hover:bg-zinc-800/80 border-b-[4px] border-zinc-950 active:border-b-0 active:border-t-[4px] active:border-t-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-sm px-4 py-2.5 md:px-5 md:py-3 rounded-lg transition-colors flex-shrink-0 flex items-center justify-center group ${isSaved ? 'text-blue-500 hover:text-blue-400' : 'text-zinc-400 hover:text-white'}`}
+                  className={`bg-zinc-900/90 md:bg-zinc-900/80 hover:bg-zinc-800/80 border-b-[4px] border-zinc-950 active:border-b-0 active:border-t-[4px] active:border-t-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] md:backdrop-blur-sm px-4 py-2.5 md:px-5 md:py-3 rounded-lg transition-colors flex-shrink-0 flex items-center justify-center group ${isSaved ? 'text-blue-500 hover:text-blue-400' : 'text-zinc-400 hover:text-white'}`}
                   title="Save"
                 >
                   <Bookmark className={`w-5 h-5 ${isSaved ? 'fill-current' : ''}`} />
@@ -531,7 +531,7 @@ export function ProjectDetailPage() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="sticky top-16 bg-[#050805]/95 backdrop-blur-xl z-40 w-full">
+      <div className="sticky top-16 bg-[#050805]/98 md:bg-[#050805]/95 md:backdrop-blur-xl z-40 w-full">
         <div className="max-w-5xl mx-auto px-4 md:px-8">
           <div className="flex items-center gap-6 md:gap-8 overflow-x-auto overflow-y-hidden no-scrollbar py-0">
             {['overview', 'gallery', 'changelog', 'reviews'].map((tab) => (
@@ -614,7 +614,8 @@ export function ProjectDetailPage() {
                             opacity: { duration: 0.2 },
                           }}
                           loading="lazy"
-                          className="w-full h-full object-cover will-change-transform"
+                          decoding="async"
+                          className={`w-full h-full object-cover ${isMobile ? '' : 'will-change-transform'}`}
                           alt={`Gallery ${activeImageIndex + 1}`}
                         />
                       </AnimatePresence>
