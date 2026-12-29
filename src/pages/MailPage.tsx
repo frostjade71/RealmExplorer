@@ -212,35 +212,35 @@ export function MailPage() {
   if (isLoading) return <LoadingSpinner />
 
   return (
-    <AnimatedPage className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-10 md:py-12 min-h-[75vh]">
+    <AnimatedPage className="w-full max-w-7xl mx-auto px-3 sm:px-8 py-6 sm:py-10 md:py-12 min-h-[75vh]">
       <MetaTags title="Mail — Realm Explorer" noindex />
 
       {/* Header */}
-      <FramerIn className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <FramerIn className="mb-5 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-pixel text-white mb-2">
+          <h1 className="text-lg sm:text-2xl md:text-3xl font-pixel text-white mb-1.5 sm:mb-2">
             Mail
           </h1>
-          <p className="text-white/40 font-headline text-sm max-w-xl">
+          <p className="text-white/40 font-headline text-xs sm:text-sm max-w-xl">
             Messages and listing status updates sent to you by Realm Explorer moderators.
           </p>
         </div>
       </FramerIn>
 
       {/* Search + Filter Bar */}
-      <FramerIn delay={0.08} className="mb-6 flex flex-col md:flex-row gap-3 md:items-center">
+      <FramerIn delay={0.08} className="mb-4 sm:mb-6 flex flex-col md:flex-row gap-2.5 sm:gap-3 md:items-center">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zinc-400 absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by subject, listing name, or message..."
-            className="w-full bg-[#1a1b1c] border-2 border-[#101010] shadow-[inset_2px_2px_0_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.08)] rounded-none pl-10 pr-4 py-2.5 text-sm font-headline text-white placeholder:text-zinc-500 focus:border-[#6be377]/70 outline-none transition-colors"
+            className="w-full bg-[#1a1b1c] border-2 border-[#101010] shadow-[inset_2px_2px_0_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.08)] rounded-none pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 text-xs sm:text-sm font-headline text-white placeholder:text-zinc-500 focus:border-[#6be377]/70 outline-none transition-colors"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 bg-[#313233] border-2 border-[#101010] shadow-[4px_4px_0_rgba(0,0,0,0.45)] p-1.5 rounded-none relative shrink-0">
+        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 bg-[#313233] border-2 border-[#101010] shadow-[4px_4px_0_rgba(0,0,0,0.45)] p-1 sm:p-1.5 rounded-none relative shrink-0">
           <div className="absolute inset-0 border-t-2 border-l-2 border-white/10 pointer-events-none" />
           <div className="absolute inset-0 border-b-2 border-r-2 border-black/40 pointer-events-none" />
           {([
@@ -252,7 +252,7 @@ export function MailPage() {
             <button
               key={tab.id}
               onClick={() => setFilter(tab.id)}
-              className={`relative z-10 px-3 py-2 rounded-none text-[8px] sm:text-[9px] font-pixel uppercase tracking-wider border-2 transition-all active:translate-y-0.5 active:shadow-none ${
+              className={`relative z-10 px-2 sm:px-3 py-1.5 sm:py-2 rounded-none text-[7px] sm:text-[9px] font-pixel uppercase tracking-wider border-2 transition-all active:translate-y-0.5 active:shadow-none ${
                 filter === tab.id
                   ? 'bg-[#206324] border-t-[#6be377]/60 border-l-[#6be377]/60 border-b-[#101010] border-r-[#101010] text-white shadow-[2px_2px_0_rgba(0,0,0,0.5)] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]'
                   : 'bg-[#2b2b2b] hover:bg-[#383838] border-t-white/20 border-l-white/20 border-b-black/90 border-r-black/90 text-zinc-300 shadow-[2px_2px_0_rgba(0,0,0,0.4)]'
@@ -267,39 +267,39 @@ export function MailPage() {
       {/* Master-Detail Container */}
       <FramerIn delay={0.14}>
         {mail.length === 0 ? (
-          <div className="bg-[#313233] border-4 border-[#101010] shadow-[6px_6px_0_rgba(0,0,0,0.45)] rounded-none py-20 px-6 flex flex-col items-center text-center relative overflow-hidden">
+          <div className="bg-[#313233] border-2 sm:border-4 border-[#101010] shadow-[4px_4px_0_rgba(0,0,0,0.45)] sm:shadow-[6px_6px_0_rgba(0,0,0,0.45)] rounded-none py-10 sm:py-14 px-4 sm:px-6 flex flex-col items-center text-center relative overflow-hidden">
             <div className="absolute inset-0 border-t-2 border-l-2 border-white/10 pointer-events-none z-10" />
             <div className="absolute inset-0 border-b-2 border-r-2 border-black/40 pointer-events-none z-10" />
-            <div className="w-16 h-16 rounded-none bg-zinc-900 border-2 border-[#101010] shadow-[inset_2px_2px_0_rgba(0,0,0,0.5)] flex items-center justify-center mb-5 relative z-0">
-              <Inbox className="w-8 h-8 text-zinc-500" />
+            <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-none bg-zinc-900 border-2 border-[#101010] shadow-[inset_2px_2px_0_rgba(0,0,0,0.5)] flex items-center justify-center mb-3 sm:mb-4 relative z-0">
+              <Inbox className="w-5 h-5 sm:w-7 sm:h-7 text-zinc-500" />
             </div>
-            <h2 className="font-pixel text-sm md:text-base text-white mb-2 uppercase drop-shadow-[2px_2px_0_rgba(0,0,0,0.8)] relative z-0">
+            <h2 className="font-pixel text-[11px] sm:text-sm text-white mb-1.5 uppercase drop-shadow-[2px_2px_0_rgba(0,0,0,0.8)] relative z-0">
               Your Inbox is Empty
             </h2>
-            <p className="font-headline text-sm text-zinc-400 max-w-md relative z-0">
-              When admins or moderators send you messages or status updates about your listed servers or projects, they will appear here.
+            <p className="font-headline text-xs sm:text-sm text-zinc-400 max-w-sm relative z-0">
+              Messages and status updates from moderators will appear here.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[540px]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 min-h-[420px] sm:min-h-[540px]">
             {/* Message List */}
             <div
-              className={`lg:col-span-5 bg-[#313233] border-4 border-[#101010] shadow-[6px_6px_0_rgba(0,0,0,0.45)] rounded-none overflow-hidden flex flex-col max-h-[680px] relative ${
+              className={`lg:col-span-5 bg-[#313233] border-2 sm:border-4 border-[#101010] shadow-[4px_4px_0_rgba(0,0,0,0.45)] sm:shadow-[6px_6px_0_rgba(0,0,0,0.45)] rounded-none overflow-hidden flex flex-col max-h-[680px] relative ${
                 selectedMail ? 'hidden lg:flex' : 'flex'
               }`}
             >
               <div className="absolute inset-0 border-t-2 border-l-2 border-white/10 pointer-events-none z-20" />
               <div className="absolute inset-0 border-b-2 border-r-2 border-black/40 pointer-events-none z-20" />
 
-              <div className="px-4 py-3 border-b-4 border-[#101010] flex items-center justify-between bg-[#262728] relative z-10">
-                <span className="text-[9px] font-pixel uppercase tracking-wider text-zinc-300 drop-shadow-[1px_1px_0_rgba(0,0,0,0.8)]">
+              <div className="px-3 sm:px-4 py-2 sm:py-3 border-b-2 sm:border-b-4 border-[#101010] flex items-center justify-between bg-[#262728] relative z-10">
+                <span className="text-[8px] sm:text-[9px] font-pixel uppercase tracking-wider text-zinc-300 drop-shadow-[1px_1px_0_rgba(0,0,0,0.8)]">
                   {filteredMail.length} {filteredMail.length === 1 ? 'Message' : 'Messages'}
                 </span>
               </div>
 
               <div className="divide-y-2 divide-[#101010] overflow-y-auto flex-1 scrollbar-thin bg-[#1f2021] relative z-10">
                 {filteredMail.length === 0 ? (
-                  <div className="py-16 px-6 text-center text-zinc-500 text-sm font-headline italic">
+                  <div className="py-10 sm:py-16 px-4 sm:px-6 text-center text-zinc-500 text-xs sm:text-sm font-headline italic">
                     No messages match your filter.
                   </div>
                 ) : (
@@ -313,7 +313,7 @@ export function MailPage() {
                         key={item.id}
                         type="button"
                         onClick={() => handleSelectMail(item)}
-                        className={`w-full text-left p-4 transition-colors relative flex gap-3 ${
+                        className={`w-full text-left p-3 sm:p-4 transition-colors relative flex gap-2.5 sm:gap-3 ${
                           isSelected
                             ? 'bg-[#313233] shadow-[inset_0_2px_0_rgba(255,255,255,0.06)]'
                             : !item.is_read
@@ -323,30 +323,30 @@ export function MailPage() {
                       >
                         {(isSelected || !item.is_read) && (
                           <div
-                            className={`absolute left-0 top-0 bottom-0 w-1.5 ${
+                            className={`absolute left-0 top-0 bottom-0 w-1 sm:w-1.5 ${
                               isSelected ? 'bg-[#6be377]' : 'bg-[#206324]'
                             }`}
                           />
                         )}
 
-                        <div className={`w-9 h-9 rounded-none flex items-center justify-center shrink-0 mt-0.5 shadow-[2px_2px_0_rgba(0,0,0,0.45)] ${meta.iconClass}`}>
-                          <Icon className="w-4 h-4" />
+                        <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-none flex items-center justify-center shrink-0 mt-0.5 shadow-[2px_2px_0_rgba(0,0,0,0.45)] ${meta.iconClass}`}>
+                          <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </div>
 
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <div className="flex items-center justify-between gap-2 mb-1 sm:mb-1.5">
                             <span
-                              className={`text-[7px] font-pixel uppercase tracking-wider px-2 py-0.5 rounded-none border shadow-[1px_1px_0_rgba(0,0,0,0.5)] ${meta.badgeClass}`}
+                              className={`text-[6px] sm:text-[7px] font-pixel uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-none border shadow-[1px_1px_0_rgba(0,0,0,0.5)] ${meta.badgeClass}`}
                             >
                               {meta.label}
                             </span>
-                            <span className="text-[10px] font-headline text-zinc-500 whitespace-nowrap">
+                            <span className="text-[9px] sm:text-[10px] font-headline text-zinc-500 whitespace-nowrap">
                               {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
                             </span>
                           </div>
 
                           <h3
-                            className={`text-sm font-headline truncate mb-0.5 ${
+                            className={`text-xs sm:text-sm font-headline truncate mb-0.5 ${
                               !item.is_read ? 'font-bold text-white' : 'font-semibold text-zinc-300'
                             }`}
                           >
@@ -354,23 +354,23 @@ export function MailPage() {
                           </h3>
 
                           {item.listing_name && (
-                            <div className="flex items-center gap-1.5 text-[11px] font-headline text-zinc-400 mb-1 truncate">
+                            <div className="flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-[11px] font-headline text-zinc-400 mb-0.5 sm:mb-1 truncate">
                               {item.listing_type === 'project' ? (
-                                <Folder className="w-3 h-3 shrink-0" />
+                                <Folder className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
                               ) : (
-                                <ServerIcon className="w-3 h-3 shrink-0" />
+                                <ServerIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
                               )}
                               <span className="truncate">{item.listing_name}</span>
                             </div>
                           )}
 
-                          <p className="text-xs text-zinc-500 line-clamp-2 leading-relaxed">
+                          <p className="text-[11px] sm:text-xs text-zinc-500 line-clamp-2 leading-relaxed">
                             {item.message}
                           </p>
                         </div>
 
                         {!item.is_read && (
-                          <span className="w-2.5 h-2.5 rounded-none bg-[#6be377] border border-[#101010] shadow-[1px_1px_0_rgba(0,0,0,0.5)] shrink-0 mt-1.5" />
+                          <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-none bg-[#6be377] border border-[#101010] shadow-[1px_1px_0_rgba(0,0,0,0.5)] shrink-0 mt-1.5" />
                         )}
                       </button>
                     )
@@ -381,7 +381,7 @@ export function MailPage() {
 
             {/* Message Detail View */}
             <div
-              className={`lg:col-span-7 bg-[#313233] border-4 border-[#101010] shadow-[6px_6px_0_rgba(0,0,0,0.45)] rounded-none overflow-hidden flex flex-col max-h-[680px] relative ${
+              className={`lg:col-span-7 bg-[#313233] border-2 sm:border-4 border-[#101010] shadow-[4px_4px_0_rgba(0,0,0,0.45)] sm:shadow-[6px_6px_0_rgba(0,0,0,0.45)] rounded-none overflow-hidden flex flex-col max-h-[680px] relative ${
                 selectedMail ? 'flex' : 'hidden lg:flex'
               }`}
             >
@@ -400,62 +400,51 @@ export function MailPage() {
                   >
                     {/* Detail Header */}
                     {(() => {
-                      const meta = getMailTypeMeta(selectedMail.type)
-                      const Icon = meta.icon
                       const listingUrl = getListingUrl(selectedMail)
                       const editUrl = getEditListingUrl(selectedMail)
 
                       return (
                         <>
-                          <div className="p-5 sm:p-6 border-b-4 border-[#101010] bg-[#262728] shrink-0">
-                            <div className="flex items-center justify-between gap-3 mb-4">
+                          <div className="p-3.5 sm:p-6 border-b-2 sm:border-b-4 border-[#101010] bg-[#262728] shrink-0">
+                            <div className="flex flex-wrap lg:flex-nowrap items-start justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-4">
                               <button
                                 onClick={handleBackToList}
-                                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#2b2b2b] hover:bg-[#383838] border-2 border-t-white/25 border-l-white/25 border-b-black/90 border-r-black/90 text-zinc-200 rounded-none font-pixel text-[8px] uppercase tracking-wider shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-0.5 active:shadow-none"
+                                className="lg:hidden order-1 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 bg-[#2b2b2b] hover:bg-[#383838] border-2 border-t-white/25 border-l-white/25 border-b-black/90 border-r-black/90 text-zinc-200 rounded-none font-pixel text-[7px] sm:text-[8px] uppercase tracking-wider shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-0.5 active:shadow-none"
                               >
-                                <ArrowLeft className="w-3.5 h-3.5" />
+                                <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                 Back
                               </button>
 
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className={`inline-flex items-center gap-1.5 text-[8px] font-pixel uppercase tracking-wider px-2.5 py-1 rounded-none border shadow-[2px_2px_0_rgba(0,0,0,0.45)] ${meta.badgeClass}`}
-                                >
-                                  <Icon className="w-3 h-3" />
-                                  {meta.label}
-                                </span>
-                              </div>
+                              <h2 className="order-3 lg:order-1 w-full lg:w-auto lg:flex-1 lg:min-w-0 text-base sm:text-xl font-headline font-bold text-white leading-snug drop-shadow-[1px_1px_0_rgba(0,0,0,0.8)]">
+                                {selectedMail.subject}
+                              </h2>
 
-                              <div className="flex items-center gap-2 ml-auto">
+                              <div className="order-2 flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0">
                                 <button
                                   onClick={() => handleToggleRead(selectedMail)}
-                                  className="w-9 h-9 bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-2 border-t-white/25 border-l-white/25 border-b-black/90 border-r-black/90 text-zinc-200 rounded-none shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-0.5 active:shadow-none flex items-center justify-center transition-all"
+                                  className="w-8 h-8 sm:w-9 sm:h-9 bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-2 border-t-white/25 border-l-white/25 border-b-black/90 border-r-black/90 text-zinc-200 rounded-none shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-0.5 active:shadow-none flex items-center justify-center transition-all"
                                   title={selectedMail.is_read ? 'Mark as unread' : 'Mark as read'}
                                 >
                                   {selectedMail.is_read ? (
-                                    <Mail className="w-4 h-4" />
+                                    <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                   ) : (
-                                    <MailOpen className="w-4 h-4" />
+                                    <MailOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                   )}
                                 </button>
                                 <button
                                   onClick={() => setMailToDelete(selectedMail)}
-                                  className="w-9 h-9 bg-[#5a1d1d] hover:bg-[#732626] active:bg-[#471616] border-2 border-t-red-400/50 border-l-red-400/50 border-b-black/90 border-r-black/90 text-red-100 rounded-none shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-0.5 active:shadow-none flex items-center justify-center transition-all"
+                                  className="w-8 h-8 sm:w-9 sm:h-9 bg-[#5a1d1d] hover:bg-[#732626] active:bg-[#471616] border-2 border-t-red-400/50 border-l-red-400/50 border-b-black/90 border-r-black/90 text-red-100 rounded-none shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-0.5 active:shadow-none flex items-center justify-center transition-all"
                                   title="Delete message"
                                 >
-                                  <Trash2 className="w-4 h-4" />
+                                  <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                 </button>
                               </div>
                             </div>
 
-                            <h2 className="text-lg sm:text-xl font-headline font-bold text-white leading-snug mb-4 drop-shadow-[1px_1px_0_rgba(0,0,0,0.8)]">
-                              {selectedMail.subject}
-                            </h2>
-
                             {/* Sender & timestamp */}
-                            <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400 font-headline">
-                              <div className="flex items-center gap-2.5">
-                                <div className="w-9 h-9 rounded-none bg-zinc-900 border-2 border-[#101010] shadow-[2px_2px_0_rgba(0,0,0,0.45)] overflow-hidden flex items-center justify-center shrink-0">
+                            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 text-[11px] sm:text-xs text-zinc-400 font-headline">
+                              <div className="flex items-center gap-2 sm:gap-2.5">
+                                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-none bg-zinc-900 border-2 border-[#101010] shadow-[2px_2px_0_rgba(0,0,0,0.45)] overflow-hidden flex items-center justify-center shrink-0">
                                   {selectedMail.sender?.discord_avatar ? (
                                     <img
                                       src={selectedMail.sender.discord_avatar}
@@ -463,32 +452,37 @@ export function MailPage() {
                                       className="w-full h-full object-cover"
                                     />
                                   ) : (
-                                    <Shield className="w-4 h-4 text-[#6be377]" />
+                                    <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#6be377]" />
                                   )}
                                 </div>
                                 <div>
                                   <p className="text-white font-bold leading-tight">
                                     {selectedMail.sender?.discord_username || selectedMail.sender_name || 'Realm Explorer Staff'}
                                   </p>
-                                  <p className="text-[8px] font-pixel text-[#6be377] uppercase tracking-wider mt-0.5">
+                                  <p className="text-[7px] sm:text-[8px] font-pixel text-[#6be377] uppercase tracking-wider mt-0.5">
                                     Staff
                                   </p>
                                 </div>
                               </div>
 
-                              <span className="text-[11px] font-headline text-zinc-400 bg-black/30 border border-[#101010] px-2.5 py-1 rounded-none">
-                                {format(new Date(selectedMail.created_at), 'MMM d, yyyy · h:mm a')}
-                              </span>
+                              <div className="text-right font-headline leading-tight">
+                                <p className="text-[10px] sm:text-[11px] text-zinc-400">
+                                  {format(new Date(selectedMail.created_at), 'MMM d, yyyy')}
+                                </p>
+                                <p className="text-[9px] sm:text-[10px] text-zinc-500 mt-0.5">
+                                  {format(new Date(selectedMail.created_at), 'h:mm a')}
+                                </p>
+                              </div>
                             </div>
                           </div>
 
                           {/* Body */}
-                          <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5 scrollbar-thin bg-[#1f2021]">
+                          <div className="p-3.5 sm:p-6 overflow-y-auto flex-1 space-y-3.5 sm:space-y-5 scrollbar-thin bg-[#1f2021]">
                             {/* Related Listing Card */}
                             {selectedMail.listing_name && (
-                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-none bg-[#2b2c2d] border-2 border-[#101010] shadow-[inset_1px_1px_0_rgba(255,255,255,0.08),2px_2px_0_rgba(0,0,0,0.4)]">
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <div className="w-11 h-11 rounded-none bg-zinc-900 border-2 border-[#101010] shadow-[2px_2px_0_rgba(0,0,0,0.45)] overflow-hidden flex items-center justify-center shrink-0">
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-none bg-[#2b2c2d] border-2 border-[#101010] shadow-[inset_1px_1px_0_rgba(255,255,255,0.08),2px_2px_0_rgba(0,0,0,0.4)]">
+                                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-none bg-zinc-900 border-2 border-[#101010] shadow-[2px_2px_0_rgba(0,0,0,0.45)] overflow-hidden flex items-center justify-center shrink-0">
                                     {selectedMail.listing_icon_url ? (
                                       <img
                                         src={selectedMail.listing_icon_url}
@@ -496,16 +490,16 @@ export function MailPage() {
                                         className="w-full h-full object-cover"
                                       />
                                     ) : selectedMail.listing_type === 'project' ? (
-                                      <Folder className="w-5 h-5 text-zinc-400" />
+                                      <Folder className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-400" />
                                     ) : (
-                                      <ServerIcon className="w-5 h-5 text-zinc-400" />
+                                      <ServerIcon className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-400" />
                                     )}
                                   </div>
                                   <div className="min-w-0">
-                                    <p className="text-[8px] font-pixel uppercase tracking-wider text-zinc-400 mb-0.5">
+                                    <p className="text-[7px] sm:text-[8px] font-pixel uppercase tracking-wider text-zinc-400 mb-0.5">
                                       Regarding {selectedMail.listing_type === 'project' ? 'Project' : 'Server'}
                                     </p>
-                                    <p className="font-headline font-bold text-white text-sm truncate">
+                                    <p className="font-headline font-bold text-white text-xs sm:text-sm truncate">
                                       {selectedMail.listing_name}
                                     </p>
                                   </div>
@@ -515,18 +509,18 @@ export function MailPage() {
                                   {listingUrl && (
                                     <Link
                                       to={listingUrl}
-                                      className="bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-2 border-t-white/25 border-l-white/25 border-b-black/90 border-r-black/90 text-zinc-200 px-3 py-2 rounded-none font-pixel uppercase tracking-wider text-[8px] shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-0.5 active:shadow-none inline-flex items-center gap-1.5 transition-all"
+                                      className="bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-2 border-t-white/25 border-l-white/25 border-b-black/90 border-r-black/90 text-zinc-200 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-none font-pixel uppercase tracking-wider text-[7px] sm:text-[8px] shadow-[2px_2px_0_rgba(0,0,0,0.5)] active:translate-y-0.5 active:shadow-none inline-flex items-center gap-1 sm:gap-1.5 transition-all"
                                     >
                                       View
-                                      <ExternalLink className="w-3 h-3" />
+                                      <ExternalLink className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                                     </Link>
                                   )}
                                   {editUrl && (
                                     <Link
                                       to={editUrl}
-                                      className="bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-2 border-t-[#6be377]/50 border-l-[#6be377]/50 border-b-black/90 border-r-black/90 text-white px-3.5 py-2 rounded-none font-pixel uppercase tracking-wider text-[8px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none inline-flex items-center gap-1.5 transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                                      className="bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-2 border-t-[#6be377]/50 border-l-[#6be377]/50 border-b-black/90 border-r-black/90 text-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-none font-pixel uppercase tracking-wider text-[7px] sm:text-[8px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none inline-flex items-center gap-1 sm:gap-1.5 transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
                                     >
-                                      <Pencil className="w-3 h-3" />
+                                      <Pencil className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                                       Edit Listing
                                     </Link>
                                   )}
@@ -535,18 +529,18 @@ export function MailPage() {
                             )}
 
                             {/* Message Content */}
-                            <div className="bg-[#151617] border-2 border-[#101010] shadow-[inset_2px_2px_0_rgba(0,0,0,0.6)] rounded-none p-5 sm:p-6">
-                              <p className="text-sm text-zinc-200 font-body leading-relaxed whitespace-pre-wrap break-words">
+                            <div className="bg-[#151617] border-2 border-[#101010] shadow-[inset_2px_2px_0_rgba(0,0,0,0.6)] rounded-none p-3.5 sm:p-6">
+                              <p className="text-xs sm:text-sm text-zinc-200 font-body leading-relaxed whitespace-pre-wrap break-words">
                                 {selectedMail.message}
                               </p>
                             </div>
 
                             {/* Colorless Next Steps Footer */}
                             {selectedMail.type === 'rejection' && (
-                              <div className="flex items-start gap-3 p-4 rounded-none bg-[#262728] border-2 border-[#101010] shadow-[inset_1px_1px_0_rgba(255,255,255,0.06)]">
-                                <AlertTriangle className="w-5 h-5 text-zinc-400 shrink-0 mt-0.5" />
-                                <p className="text-xs font-headline text-zinc-400 leading-relaxed">
-                                  <span className="block font-pixel uppercase tracking-wider text-[9px] text-zinc-200 mb-1">
+                              <div className="flex items-start gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-none bg-[#262728] border-2 border-[#101010] shadow-[inset_1px_1px_0_rgba(255,255,255,0.06)]">
+                                <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-400 shrink-0 mt-0.5" />
+                                <p className="text-[11px] sm:text-xs font-headline text-zinc-400 leading-relaxed">
+                                  <span className="block font-pixel uppercase tracking-wider text-[8px] sm:text-[9px] text-zinc-200 mb-1">
                                     Next Steps
                                   </span>
                                   Please address the issue described above and update your listing. Once saved, our staff will review it again.
@@ -559,14 +553,14 @@ export function MailPage() {
                     })()}
                   </motion.div>
                 ) : (
-                  <div className="flex-1 flex flex-col items-center justify-center p-10 text-center bg-[#1f2021] relative z-10">
-                    <div className="w-14 h-14 rounded-none bg-zinc-900 border-2 border-[#101010] shadow-[inset_2px_2px_0_rgba(0,0,0,0.5)] flex items-center justify-center mb-4">
-                      <MailOpen className="w-6 h-6 text-zinc-500" />
+                  <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#1f2021] relative z-10">
+                    <div className="w-12 h-12 rounded-none bg-zinc-900 border-2 border-[#101010] shadow-[inset_2px_2px_0_rgba(0,0,0,0.5)] flex items-center justify-center mb-3">
+                      <MailOpen className="w-5 h-5 text-zinc-500" />
                     </div>
                     <p className="font-pixel text-[10px] uppercase tracking-wider text-zinc-300">
                       Select a message to read
                     </p>
-                    <p className="font-headline text-xs text-zinc-500 mt-1.5">
+                    <p className="font-headline text-xs text-zinc-500 mt-1">
                       Messages from Realm Explorer staff appear here.
                     </p>
                   </div>
