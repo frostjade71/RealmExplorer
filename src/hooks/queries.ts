@@ -10,6 +10,7 @@ import type {
   OTMWinner, 
   OTMCompetitor,
   Notification,
+  UserMail,
   TeamMember,
   SiteSetting,
   CategoryRequest,
@@ -1250,6 +1251,56 @@ export function useDirectoryStats() {
         servers: serverCount || 0,
         projects: projectCount || 0
       }
+    }
+  })
+}
+
+export function useUserMail(userId: string | undefined) {
+  return useQuery({
+    queryKey: ['userMail', userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('user_mail')
+        .select('*, sender:profiles!user_mail_sender_id_fkey(id, discord_username, discord_avatar, role)')
+        .eq('recipient_id', userId!)
+        .order('created_at', { ascending: false })
+      if (error) throw error
+      return (data || []) as unknown as UserMail[]
+    }
+  })
+}
+
+export function useUnreadMailCount(userId: string | undefined) {
+  return useQuery({
+    queryKey: ['unreadMailCount', userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('user_mail')
+        .select('id', { count: 'exact', head: true })
+        .eq('recipient_id', userId!)
+        .eq('is_read', false)
+      if (error) throw error
+      return count || 0
+    }
+  })
+}
+
+export function useAdminMail() {
+  return useQuery({
+    queryKey: ['adminMail'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('user_mail')
+        .select(`
+          *,
+          recipient:profiles!user_mail_recipient_id_fkey(id, discord_username, discord_avatar, role),
+          sender:profiles!user_mail_sender_id_fkey(id, discord_username, discord_avatar, role)
+        `)
+        .order('created_at', { ascending: false })
+      if (error) throw error
+      return (data || []) as unknown as UserMail[]
     }
   })
 }

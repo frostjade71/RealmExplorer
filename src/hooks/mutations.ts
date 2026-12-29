@@ -600,92 +600,116 @@ export function useSendMessageMutation() {
       adminId?: string | null;
       adminName?: string | null;
     }) => {
-      // 1. Get server data and owner's discord_id for DM
+      // 1. Get server data
       const { data: server } = await supabase
         .from('servers')
         .select('owner_id, name, status, slug, icon_url')
         .eq('id', serverId)
         .single()
 
-      let ownerDiscordId: string | null = null
-      if (server?.owner_id) {
+      if (!server?.owner_id) {
+        throw new Error('Server owner not found.')
+      }
+
+      // 2. Save message to in-app mail inbox (always)
+      const { data: mailRecord, error: mailError } = await supabase
+        .from('user_mail')
+        .insert({
+          recipient_id: server.owner_id,
+          sender_id: adminId || null,
+          sender_name: adminName || 'Realm Explorer Staff',
+          server_id: serverId,
+          listing_name: server.name,
+          listing_slug: server.slug,
+          listing_icon_url: server.icon_url,
+          listing_type: 'server',
+          type,
+          subject,
+          message,
+        })
+        .select('id')
+        .single()
+
+      if (mailError) throw mailError
+
+      // 3. Only send Discord DM for non-rejection outreach (rejections use in-app mail only)
+      let dmSent = false
+      if (type === 'contact') {
         const { data: ownerProfile } = await supabase
           .from('profiles')
           .select('discord_id')
           .eq('id', server.owner_id)
           .single()
-        ownerDiscordId = ownerProfile?.discord_id || null
-      }
+        const ownerDiscordId = ownerProfile?.discord_id || null
 
-      // 2. Send Discord DM via Edge Function
-      let dmSent = false
-      if (ownerDiscordId) {
-        try {
-          const { data: dmResult, error: dmError } = await supabase.functions.invoke('send-discord-dm', {
-            body: {
-              discord_id: ownerDiscordId,
-              subject,
-              message,
-              type,
-              server_name: server?.name || 'Unknown Server',
-              server_slug: server?.slug || '',
-              admin_name: adminName || 'Realm Explorer Staff',
-              icon_url: server?.icon_url
+        if (ownerDiscordId) {
+          try {
+            const { data: dmResult, error: dmError } = await supabase.functions.invoke('send-discord-dm', {
+              body: {
+                discord_id: ownerDiscordId,
+                subject,
+                message,
+                type,
+                server_name: server.name || 'Unknown Server',
+                server_slug: server.slug || '',
+                admin_name: adminName || 'Realm Explorer Staff',
+                icon_url: server.icon_url
+              }
+            })
+            if (dmError) {
+              console.error('Edge function error:', dmError)
+            } else {
+              dmSent = dmResult?.dm_sent === true
+              if (!dmSent) {
+                console.warn('DM not delivered:', dmResult)
+              }
             }
-          })
-          if (dmError) {
-            console.error('Edge function error:', dmError)
-          } else {
-            dmSent = dmResult?.dm_sent === true
-            if (!dmSent) {
-              console.warn('DM not delivered:', dmResult)
-            }
+          } catch (err) {
+            console.error('Failed to invoke send-discord-dm:', err)
           }
-        } catch (err) {
-          console.error('Failed to invoke send-discord-dm:', err)
         }
       }
 
-      // 3. Update server status (only for rejections — contact keeps server public)
+      // 4. Update server status (only for rejections — contact keeps server public)
       const newStatus: ServerStatus | null = type === 'rejection' ? 'rejected' : null
       if (newStatus) {
         const { error: statusError } = await supabase.from('servers').update({ status: newStatus }).eq('id', serverId)
         if (statusError) throw statusError
       }
 
-      // 4. Create in-app notification (always, as fallback)
-      if (server && server.owner_id) {
-        let title = type === 'rejection' ? 'Listing Rejected' : 'New Staff Message'
-        let messageBody = type === 'rejection' 
-          ? `Your server "${server.name}" listing was rejected. Check your Discord DMs for details.` 
-          : `A staff member sent a message regarding "${server.name}". Check your Discord DMs.`
+      // 5. Create in-app notification pointing to the user's personal Mail page
+      let title = type === 'rejection' ? 'Listing Rejected' : 'New Staff Message'
+      let messageBody = type === 'rejection' 
+        ? `Your server "${server.name}" listing was rejected. Check your mail for details.` 
+        : `A staff member sent a message regarding "${server.name}". Check your mail to read it.`
 
-        if (type === 'rejection') {
-          if (server.status === 'Review Icon') {
-            title = 'Icon Rejected'
-            messageBody = `Your new icon for "${server.name}" was rejected. Check your Discord DMs for details.`
-          } else if (server.status === 'Review Cover') {
-            title = 'Cover Rejected'
-            messageBody = `Your new cover for "${server.name}" was rejected. Check your Discord DMs for details.`
-          } else if (server.status === 'Review Icon & Cover') {
-            title = 'Assets Rejected'
-            messageBody = `Your icon and cover for "${server.name}" were rejected. Check your Discord DMs for details.`
-          }
+      if (type === 'rejection') {
+        if (server.status === 'Review Icon') {
+          title = 'Icon Rejected'
+          messageBody = `Your new icon for "${server.name}" was rejected. Check your mail for details.`
+        } else if (server.status === 'Review Cover') {
+          title = 'Cover Rejected'
+          messageBody = `Your new cover for "${server.name}" was rejected. Check your mail for details.`
+        } else if (server.status === 'Review Icon & Cover') {
+          title = 'Assets Rejected'
+          messageBody = `Your icon and cover for "${server.name}" were rejected. Check your mail for details.`
         }
-
-        await supabase.from('notifications').insert({
-          user_id: server.owner_id,
-          type: type === 'rejection' ? 'rejection' : 'staff_outreach',
-          title,
-          message: messageBody,
-          related_id: serverId
-        } as any)
       }
 
-      // 5. Log Action
+      await supabase.from('notifications').insert({
+        user_id: server.owner_id,
+        type: type === 'rejection' ? 'rejection' : 'staff_outreach',
+        title,
+        message: messageBody,
+        related_id: mailRecord.id
+      } as any)
+
+      // 6. Log Action
       await logAction(
         type === 'rejection' ? 'SERVER_REJECTED' : 'SERVER_CONTACTED',
-        { serverName: server?.name, subject, dmSent },
+        type === 'rejection'
+          ? { serverName: server.name, subject, delivery: 'in_app_mail', mailId: mailRecord.id }
+          : { serverName: server.name, subject, dmSent, delivery: 'in_app_mail', mailId: mailRecord.id },
         adminId,
         adminName,
         serverId
@@ -695,17 +719,20 @@ export function useSendMessageMutation() {
         action: type === 'rejection' ? '<:9752barrierblockmc:1271214264635494460> Server Listing Rejected' : '📧 Staff Outreach Sent',
         adminName: adminName,
         details: type === 'rejection'
-          ? `**${server?.name}** status changed to **rejected** (previously: \`${server?.status}\`).\n\n**Subject:** ${subject}\n**Discord DM:** ${dmSent ? '<:check:1296934814414536779> Delivered' : '⚠️ Failed (in-app notification sent as fallback)'}`
-          : `Staff message sent to **${server?.name}** owner.\n\n**Subject:** ${subject}\n**Discord DM:** ${dmSent ? '<:check:1296934814414536779> Delivered' : '⚠️ Failed (in-app notification sent as fallback)'}`,
+          ? `**${server.name}** status changed to **rejected** (previously: \`${server.status}\`).\n\n**Subject:** ${subject}\n**Delivery:** <:check:1296934814414536779> In-App Mail`
+          : `Staff message sent to **${server.name}** owner.\n\n**Subject:** ${subject}\n**In-App Mail:** <:check:1296934814414536779> Delivered\n**Discord DM:** ${dmSent ? '<:check:1296934814414536779> Delivered' : '⚠️ Failed (saved to in-app mail)'}`,
         color: type === 'rejection' ? 0xe67e22 : 0x3498db
       })
 
-      return { serverId, dmSent }
+      return { serverId, mailId: mailRecord.id, dmSent }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminServers'] })
       queryClient.invalidateQueries({ queryKey: ['server'] })
       queryClient.invalidateQueries({ queryKey: ['userServers'] })
+      queryClient.invalidateQueries({ queryKey: ['adminMail'] })
+      queryClient.invalidateQueries({ queryKey: ['userMail'] })
+      queryClient.invalidateQueries({ queryKey: ['unreadMailCount'] })
     }
   })
 }
@@ -1725,7 +1752,7 @@ export function useSendProjectMessageMutation() {
       adminId?: string | null;
       adminName?: string | null;
     }) => {
-      // 1. Get project data and owner's discord_id for DM
+      // 1. Get project data
       const { data: projectData } = await supabase
         .from('projects' as any)
         .select('owner_id, name, status, slug, icon_url')
@@ -1734,73 +1761,97 @@ export function useSendProjectMessageMutation() {
         
       const project = projectData as unknown as { owner_id: string; name: string; status: string; slug: string; icon_url: string | null } | null;
 
-      let ownerDiscordId: string | null = null
-      if (project?.owner_id) {
+      if (!project?.owner_id) {
+        throw new Error('Project owner not found.')
+      }
+
+      // 2. Save message to in-app mail inbox (always)
+      const { data: mailRecord, error: mailError } = await supabase
+        .from('user_mail')
+        .insert({
+          recipient_id: project.owner_id,
+          sender_id: adminId || null,
+          sender_name: adminName || 'Realm Explorer Staff',
+          project_id: projectId,
+          listing_name: project.name,
+          listing_slug: project.slug,
+          listing_icon_url: project.icon_url,
+          listing_type: 'project',
+          type,
+          subject,
+          message,
+        })
+        .select('id')
+        .single()
+
+      if (mailError) throw mailError
+
+      // 3. Only send Discord DM for non-rejection outreach (rejections use in-app mail only)
+      let dmSent = false
+      if (type === 'contact') {
         const { data: ownerProfile } = await supabase
           .from('profiles')
           .select('discord_id')
           .eq('id', project.owner_id)
           .single()
-        ownerDiscordId = ownerProfile?.discord_id || null
-      }
+        const ownerDiscordId = ownerProfile?.discord_id || null
 
-      // 2. Send Discord DM via Edge Function
-      let dmSent = false
-      if (ownerDiscordId) {
-        try {
-          const { data: dmResult, error: dmError } = await supabase.functions.invoke('send-discord-dm', {
-            body: {
-              discord_id: ownerDiscordId,
-              subject,
-              message,
-              type,
-              server_name: project?.name || 'Unknown Project',
-              server_slug: project?.slug || '',
-              admin_name: adminName || 'Realm Explorer Staff',
-              icon_url: project?.icon_url,
-              is_project: true
+        if (ownerDiscordId) {
+          try {
+            const { data: dmResult, error: dmError } = await supabase.functions.invoke('send-discord-dm', {
+              body: {
+                discord_id: ownerDiscordId,
+                subject,
+                message,
+                type,
+                server_name: project.name || 'Unknown Project',
+                server_slug: project.slug || '',
+                admin_name: adminName || 'Realm Explorer Staff',
+                icon_url: project.icon_url,
+                is_project: true
+              }
+            })
+            if (dmError) {
+              console.error('Edge function error:', dmError)
+            } else {
+              dmSent = dmResult?.dm_sent === true
+              if (!dmSent) {
+                console.warn('DM not delivered:', dmResult)
+              }
             }
-          })
-          if (dmError) {
-            console.error('Edge function error:', dmError)
-          } else {
-            dmSent = dmResult?.dm_sent === true
-            if (!dmSent) {
-              console.warn('DM not delivered:', dmResult)
-            }
+          } catch (err) {
+            console.error('Failed to invoke send-discord-dm:', err)
           }
-        } catch (err) {
-          console.error('Failed to invoke send-discord-dm:', err)
         }
       }
 
-      // 3. Update project status (only for rejections - contact keeps project public)
+      // 4. Update project status (only for rejections - contact keeps project public)
       const newStatus = type === 'rejection' ? 'rejected' : null
       if (newStatus) {
         const { error: statusError } = await supabase.from('projects' as any).update({ status: newStatus }).eq('id', projectId)
         if (statusError) throw statusError
       }
 
-      // 4. Create in-app notification (always, as fallback)
-      if (project && project.owner_id) {
-        let title = type === 'rejection' ? 'Project Listing Rejected' : 'New Staff Message'
-        let messageBody = type === 'rejection' 
-          ? `Your project "${project.name}" listing was rejected. Check your Discord DMs for details.` 
-          : `A staff member sent a message regarding "${project.name}". Check your Discord DMs.`
+      // 5. Create in-app notification pointing to the user's personal Mail page
+      const title = type === 'rejection' ? 'Project Listing Rejected' : 'New Staff Message'
+      const messageBody = type === 'rejection' 
+        ? `Your project "${project.name}" listing was rejected. Check your mail for details.` 
+        : `A staff member sent a message regarding "${project.name}". Check your mail to read it.`
 
-        await supabase.from('notifications').insert({
-          user_id: project.owner_id,
-          type: type === 'rejection' ? 'rejection' : 'staff_outreach',
-          title,
-          message: messageBody,
-          related_id: projectId
-        } as any)
-      }
+      await supabase.from('notifications').insert({
+        user_id: project.owner_id,
+        type: type === 'rejection' ? 'rejection' : 'staff_outreach',
+        title,
+        message: messageBody,
+        related_id: mailRecord.id
+      } as any)
 
-      // 5. Log Action
+      // 6. Log Action
       await logAction(
         type === 'rejection' ? 'PROJECT_REJECTED' : 'PROJECT_CONTACTED',
-        { projectName: project?.name, subject, dmSent },
+        type === 'rejection'
+          ? { projectName: project.name, subject, delivery: 'in_app_mail', mailId: mailRecord.id }
+          : { projectName: project.name, subject, dmSent, delivery: 'in_app_mail', mailId: mailRecord.id },
         adminId,
         adminName,
         projectId
@@ -1810,17 +1861,20 @@ export function useSendProjectMessageMutation() {
         action: type === 'rejection' ? '<:9752barrierblockmc:1271214264635494460> Project Listing Rejected' : '📧 Staff Outreach Sent',
         adminName: adminName,
         details: type === 'rejection'
-          ? `**${project?.name}** status changed to **rejected** (previously: \`${project?.status}\`).\n\n**Subject:** ${subject}\n**Discord DM:** ${dmSent ? '<:check:1296934814414536779> Delivered' : '⚠️ Failed (in-app notification sent as fallback)'}`
-          : `Staff message sent to **${project?.name}** owner.\n\n**Subject:** ${subject}\n**Discord DM:** ${dmSent ? '<:check:1296934814414536779> Delivered' : '⚠️ Failed (in-app notification sent as fallback)'}`,
+          ? `**${project.name}** status changed to **rejected** (previously: \`${project.status}\`).\n\n**Subject:** ${subject}\n**Delivery:** <:check:1296934814414536779> In-App Mail`
+          : `Staff message sent to **${project.name}** owner.\n\n**Subject:** ${subject}\n**In-App Mail:** <:check:1296934814414536779> Delivered\n**Discord DM:** ${dmSent ? '<:check:1296934814414536779> Delivered' : '⚠️ Failed (saved to in-app mail)'}`,
         color: type === 'rejection' ? 0xe67e22 : 0x3498db
       })
 
-      return { projectId, dmSent }
+      return { projectId, mailId: mailRecord.id, dmSent }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminProjects'] })
       queryClient.invalidateQueries({ queryKey: ['project'] })
       queryClient.invalidateQueries({ queryKey: ['userProjects'] })
+      queryClient.invalidateQueries({ queryKey: ['adminMail'] })
+      queryClient.invalidateQueries({ queryKey: ['userMail'] })
+      queryClient.invalidateQueries({ queryKey: ['unreadMailCount'] })
     }
   })
 }
@@ -1917,6 +1971,177 @@ export function useToggleServerSaveMutation() {
         queryClient.invalidateQueries({ queryKey: ['server'] })
         queryClient.invalidateQueries({ queryKey: ['savedServers'] })
       }, 500)
+    }
+  })
+}
+
+export function useMarkMailReadMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, isRead }: { id: string; isRead: boolean }) => {
+      const { error } = await supabase
+        .from('user_mail')
+        .update({
+          is_read: isRead,
+          read_at: isRead ? new Date().toISOString() : null,
+        })
+        .eq('id', id)
+      if (error) throw error
+
+      if (isRead) {
+        const { error: notifError } = await supabase
+          .from('notifications')
+          .update({ is_read: true })
+          .eq('related_id', id)
+          .in('type', ['rejection', 'staff_outreach', 'mail'])
+          .eq('is_read', false)
+        if (notifError) console.error('Failed to sync notification read status:', notifError)
+      }
+
+      return { id, isRead }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userMail'] })
+      queryClient.invalidateQueries({ queryKey: ['unreadMailCount'] })
+      queryClient.invalidateQueries({ queryKey: ['adminMail'] })
+      queryClient.invalidateQueries({ queryKey: ['notifications'] })
+    }
+  })
+}
+
+export function useMarkAllMailReadMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (recipientId: string) => {
+      const { error } = await supabase
+        .from('user_mail')
+        .update({
+          is_read: true,
+          read_at: new Date().toISOString(),
+        })
+        .eq('recipient_id', recipientId)
+        .eq('is_read', false)
+      if (error) throw error
+
+      const { error: notifError } = await supabase
+        .from('notifications')
+        .update({ is_read: true })
+        .eq('user_id', recipientId)
+        .in('type', ['rejection', 'staff_outreach', 'mail'])
+        .eq('is_read', false)
+      if (notifError) console.error('Failed to sync notifications read status:', notifError)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userMail'] })
+      queryClient.invalidateQueries({ queryKey: ['unreadMailCount'] })
+      queryClient.invalidateQueries({ queryKey: ['adminMail'] })
+      queryClient.invalidateQueries({ queryKey: ['notifications'] })
+    }
+  })
+}
+
+export function useDeleteMailMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('user_mail')
+        .delete()
+        .eq('id', id)
+      if (error) throw error
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userMail'] })
+      queryClient.invalidateQueries({ queryKey: ['unreadMailCount'] })
+      queryClient.invalidateQueries({ queryKey: ['adminMail'] })
+    }
+  })
+}
+
+export function useSendCustomMailMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      recipientId,
+      senderId,
+      senderName,
+      type,
+      subject,
+      message,
+      serverId,
+      projectId,
+      listingName,
+      listingSlug,
+      listingIconUrl,
+      listingType,
+    }: {
+      recipientId: string
+      senderId?: string | null
+      senderName?: string | null
+      type: 'contact' | 'rejection' | 'status_update'
+      subject: string
+      message: string
+      serverId?: string | null
+      projectId?: string | null
+      listingName?: string | null
+      listingSlug?: string | null
+      listingIconUrl?: string | null
+      listingType?: 'server' | 'project' | null
+    }) => {
+      const { data: mailRecord, error: mailError } = await supabase
+        .from('user_mail')
+        .insert({
+          recipient_id: recipientId,
+          sender_id: senderId || null,
+          sender_name: senderName || 'Realm Explorer Staff',
+          server_id: serverId || null,
+          project_id: projectId || null,
+          listing_name: listingName || null,
+          listing_slug: listingSlug || null,
+          listing_icon_url: listingIconUrl || null,
+          listing_type: listingType || null,
+          type,
+          subject,
+          message,
+        })
+        .select('id')
+        .single()
+
+      if (mailError) throw mailError
+
+      const notifTitle =
+        type === 'rejection'
+          ? listingType === 'project' ? 'Project Listing Rejected' : 'Listing Rejected'
+          : type === 'status_update'
+            ? 'Listing Status Update'
+            : 'New Staff Message'
+
+      const notifBody = listingName
+        ? `You received a message regarding "${listingName}". Check your mail to read it.`
+        : `You received a new message from Realm Explorer staff. Check your mail to read it.`
+
+      await supabase.from('notifications').insert({
+        user_id: recipientId,
+        type: type === 'rejection' ? 'rejection' : 'staff_outreach',
+        title: notifTitle,
+        message: notifBody,
+        related_id: mailRecord.id,
+      } as any)
+
+      await logAction(
+        'STAFF_MAIL_SENT',
+        { recipientId, listingName: listingName || null, subject, mailType: type, mailId: mailRecord.id },
+        senderId,
+        senderName,
+        serverId || projectId || recipientId
+      )
+
+      return mailRecord
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['adminMail'] })
+      queryClient.invalidateQueries({ queryKey: ['userMail'] })
+      queryClient.invalidateQueries({ queryKey: ['unreadMailCount'] })
     }
   })
 }

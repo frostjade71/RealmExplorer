@@ -193,14 +193,18 @@ export function AdminServersPage() {
       })
 
 
-      // 3. Show feedback based on DM delivery
-      if (result?.dmSent) {
-        toast.success(modalConfig.type === 'rejection' ? 'Server Rejected' : 'Message Sent', {
-          description: `Discord DM delivered to ${modalConfig.server.name} owner.`
+      // 3. Show feedback based on action type
+      if (modalConfig.type === 'rejection') {
+        toast.success('Server Rejected', {
+          description: `Rejection notice delivered to ${modalConfig.server.name} owner's Mail inbox.`
+        })
+      } else if (result?.dmSent) {
+        toast.success('Message Sent', {
+          description: `Delivered to ${modalConfig.server.name} owner's Mail inbox and Discord DMs.`
         })
       } else {
-        toast.warning(modalConfig.type === 'rejection' ? 'Server Rejected (DM Failed)' : 'Message Sent (DM Failed)', {
-          description: `Could not deliver Discord DM. An in-app notification was sent as fallback.`
+        toast.success('Message Sent to Mail', {
+          description: `Saved to ${modalConfig.server.name} owner's Mail inbox. (Discord DM could not be delivered.)`
         })
       }
 
@@ -242,10 +246,6 @@ export function AdminServersPage() {
     <AnimatedPage>
       <div className="mb-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <FramerIn>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="material-symbols-outlined text-white/40 text-sm">storage</span>
-            <span className="text-white/40 font-headline text-[10px] tracking-[0.2em] uppercase font-bold text-sm">Staff Only</span>
-          </div>
           <h1 className="text-3xl font-pixel text-white mb-2">Manage Servers</h1>
           <p className="text-white/40 font-headline text-sm max-w-xl">Review and moderate user submissions for the community.</p>
         </FramerIn>

@@ -70,6 +70,7 @@ export function AdminLayout() {
           icon: 'inventory_2',
           indicatorCount: pendingProjectsCount
         },
+        { to: '/admin/tickets', label: 'Mail Panel', icon: 'mail' },
         {
           to: '/admin/reports',
           label: 'Manage Reports',
@@ -83,7 +84,6 @@ export function AdminLayout() {
           indicatorCount: banAppeals.length
         },
         { to: '/admin/blog', label: 'Manage Blog', icon: 'article' },
-        { to: '/admin/tickets', label: 'Manage Tickets', icon: 'confirmation_number' },
       ]
     },
     ...(isAdmin ? [{

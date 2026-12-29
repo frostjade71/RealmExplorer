@@ -96,7 +96,13 @@ export function ContactOwnerModal({
                   <textarea
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder={type === 'rejection' ? "Explain why the server was rejected..." : "Type your message to the owner here..."}
+                    placeholder={
+                      type === 'rejection'
+                        ? title.toLowerCase().includes('project')
+                          ? "Explain why the project was rejected..."
+                          : "Explain why the server was rejected..."
+                        : "Type your message to the owner here..."
+                    }
                     className="w-full h-48 bg-white/5 border border-white/10 rounded-xl p-5 text-white font-body text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-realm-green/50 focus:border-realm-green/50 placeholder:text-white/20 resize-none transition-all shadow-inner"
                   />
                 </div>
@@ -106,11 +112,11 @@ export function ContactOwnerModal({
                 <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${type === 'rejection' ? 'text-red-500' : 'text-blue-500'}`} />
                 <p className="text-xs font-headline leading-relaxed text-white/60">
                   <span className="font-bold uppercase tracking-wider block mb-0.5 text-[10px] text-white">
-                    {type === 'rejection' ? 'Rejection Notice' : 'Direct Message'}
+                    {type === 'rejection' ? 'Rejection Notice (In-App Mail)' : 'Staff Message'}
                   </span>
                   {type === 'rejection' 
-                    ? 'This message will be sent to the owner\'s Discord DMs. The server will be pulled from the directory until the issue is resolved.'
-                    : 'This message will be sent directly to the owner\'s Discord DMs via the Realm Explorer bot.'}
+                    ? `This message will be delivered to the owner's in-app Mail inbox with a notification. The ${title.toLowerCase().includes('project') ? 'project' : 'server'} will be pulled from the directory until the issue is resolved.`
+                    : 'This message will be delivered to the owner\'s in-app Mail inbox and also sent to their Discord DMs when available.'}
                 </p>
               </div>
             </form>

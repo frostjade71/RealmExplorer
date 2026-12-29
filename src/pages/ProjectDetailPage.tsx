@@ -531,7 +531,7 @@ export function ProjectDetailPage() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="sticky top-16 bg-[#050805]/98 md:bg-[#050805]/95 md:backdrop-blur-xl z-40 w-full">
+      <div className="sticky top-0 bg-[#050805]/95 backdrop-blur-xl z-40 w-full">
         <div className="max-w-5xl mx-auto px-4 md:px-8">
           <div className="flex items-center gap-6 md:gap-8 overflow-x-auto overflow-y-hidden no-scrollbar py-0">
             {['overview', 'gallery', 'changelog', 'reviews'].map((tab) => (

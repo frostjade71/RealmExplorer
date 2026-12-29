@@ -1474,6 +1474,92 @@ export type Database = {
           },
         ]
       }
+      user_mail: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean
+          listing_icon_url: string | null
+          listing_name: string | null
+          listing_slug: string | null
+          listing_type: string | null
+          message: string
+          project_id: string | null
+          read_at: string | null
+          recipient_id: string
+          sender_id: string | null
+          sender_name: string | null
+          server_id: string | null
+          subject: string
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          listing_icon_url?: string | null
+          listing_name?: string | null
+          listing_slug?: string | null
+          listing_type?: string | null
+          message: string
+          project_id?: string | null
+          read_at?: string | null
+          recipient_id: string
+          sender_id?: string | null
+          sender_name?: string | null
+          server_id?: string | null
+          subject: string
+          type: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          listing_icon_url?: string | null
+          listing_name?: string | null
+          listing_slug?: string | null
+          listing_type?: string | null
+          message?: string
+          project_id?: string | null
+          read_at?: string | null
+          recipient_id?: string
+          sender_id?: string | null
+          sender_name?: string | null
+          server_id?: string | null
+          subject?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_mail_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_mail_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_mail_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_mail_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       votes: {
         Row: {
           created_at: string | null

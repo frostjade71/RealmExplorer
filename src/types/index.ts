@@ -159,6 +159,30 @@ export interface Notification {
   created_at: string | null
 }
 
+export type UserMailType = 'rejection' | 'contact' | 'status_update'
+export type UserMailListingType = 'server' | 'project'
+
+export interface UserMail {
+  id: string
+  recipient_id: string
+  sender_id: string | null
+  sender_name: string | null
+  server_id: string | null
+  project_id: string | null
+  listing_name: string | null
+  listing_slug: string | null
+  listing_icon_url: string | null
+  listing_type: UserMailListingType | null
+  type: UserMailType
+  subject: string
+  message: string
+  is_read: boolean
+  read_at: string | null
+  created_at: string
+  recipient?: Pick<Profile, 'id' | 'discord_username' | 'discord_avatar' | 'role'> | null
+  sender?: Pick<Profile, 'id' | 'discord_username' | 'discord_avatar' | 'role'> | null
+}
+
 export interface CategoryRequest {
   id: string
   requester_id: string

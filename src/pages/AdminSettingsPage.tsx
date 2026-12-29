@@ -100,10 +100,6 @@ export function AdminSettingsPage() {
       {/* Header */}
       <div className="mb-8">
         <FramerIn>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="material-symbols-outlined text-white/40 text-base">settings</span>
-            <span className="text-white/40 font-headline text-[10px] tracking-[0.2em] uppercase font-bold text-sm">System Maintenance</span>
-          </div>
           <h1 className="text-3xl font-pixel text-white mb-2">Global Settings</h1>
           <p className="text-white/40 font-headline text-sm max-w-xl">
             Execute global maintenance actions, reset voting cooldowns, or clear category logs.

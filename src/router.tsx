@@ -24,6 +24,7 @@ import {
   ServerDetailPage,
   SubmitPage,
   DashboardPage,
+  MailPage,
   NotFoundPage,
   AdminServersPage,
   AdminProjectsPage,
@@ -182,6 +183,10 @@ export const router = createBrowserRouter([
           {
             path: '/dashboard',
             element: <DashboardPage />,
+          },
+          {
+            path: '/mail',
+            element: <MailPage />,
           },
 
         ],

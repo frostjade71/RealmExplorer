@@ -173,10 +173,6 @@ export function AdminEditAboutPage() {
       {/* Header */}
       <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <FramerIn>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="material-symbols-outlined text-white/40 text-base">edit_note</span>
-            <span className="text-white/40 font-headline text-[10px] tracking-[0.2em] uppercase font-bold text-sm">Team Content</span>
-          </div>
           <h1 className="text-3xl font-pixel text-white mb-2">Team & About Directory</h1>
           <p className="text-white/40 font-headline text-sm max-w-xl">
             Curate team leadership, administrators, and reporters displayed on the public About page.
@@ -186,7 +182,7 @@ export function AdminEditAboutPage() {
         <FramerIn delay={0.1} className="shrink-0">
           <button
             onClick={openAddModal}
-            className="flex items-center gap-2 px-6 py-4 bg-realm-green text-zinc-950 rounded-xl font-headline font-bold text-xs uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-md"
+            className="bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-2 border-t-[#6be377]/50 border-l-[#6be377]/50 border-b-black/90 border-r-black/90 text-white px-4 py-2.5 rounded-none font-pixel uppercase tracking-wider text-[10px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-2 transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
           >
             <UserPlus className="w-4 h-4 stroke-[2.5]" />
             Add Team Member

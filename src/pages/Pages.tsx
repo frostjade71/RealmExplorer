@@ -33,6 +33,7 @@ export const ProjectDetailPage = lazy(() => import('./ProjectDetailPage').then(m
 export const LeaderboardsPage = lazy(() => import('./LeaderboardsPage').then(m => ({ default: m.LeaderboardsPage })))
 export const SubmitPage = lazy(() => import('./SubmitPage').then(m => ({ default: m.SubmitPage })))
 export const DashboardPage = lazy(() => import('./DashboardPage').then(m => ({ default: m.DashboardPage })))
+export const MailPage = lazy(() => import('./MailPage').then(m => ({ default: m.MailPage })))
 export const AdminBlogPage = lazy(() => import('./AdminBlogPage').then(m => ({ default: m.AdminBlogPage })))
 export const ProfilePage = lazy(() => import('./ProfilePage').then(m => ({ default: m.ProfilePage })))
 export const TermsPage = lazy(() => import('./TermsPage').then(m => ({ default: m.TermsPage })))

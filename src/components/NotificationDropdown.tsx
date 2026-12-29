@@ -55,8 +55,8 @@ export function NotificationDropdown() {
           : n.message
       })
       setIsOpen(false)
-    } else if (n.type === 'staff_outreach' || n.type === 'rejection') {
-      window.open('https://discord.com/channels/@me', '_blank')
+    } else if (n.type === 'staff_outreach' || n.type === 'rejection' || n.type === 'mail') {
+      navigate(n.related_id ? `/mail?message=${encodeURIComponent(n.related_id)}` : '/mail')
       setIsOpen(false)
     } else if (n.type === 'badge_award_user') {
       navigate(`/profile/${n.related_id}`)
@@ -191,9 +191,9 @@ export function NotificationDropdown() {
                           <p className={`text-[9px] md:text-[11px] leading-relaxed ${!n.is_read ? 'text-white/70 font-medium' : 'text-white/40'}`}>
                             {n.message}
                           </p>
-                          {(n.related_id || n.type === 'staff_outreach' || n.type === 'rejection') && (
+                          {(n.related_id || n.type === 'staff_outreach' || n.type === 'rejection' || n.type === 'mail') && (
                              <div className="mt-2 flex items-center gap-1 text-[8px] md:text-[9px] font-bold text-realm-green/60 uppercase tracking-widest group-hover:text-realm-green transition-colors">
-                               {(n.type === 'staff_outreach' || n.type === 'rejection') ? 'Open Discord' : n.type === 'server_rating' ? 'View Rating' : 'View'} <ExternalLink className="w-2.5 h-2.5" />
+                               {(n.type === 'staff_outreach' || n.type === 'rejection' || n.type === 'mail') ? 'View Mail' : n.type === 'server_rating' ? 'View Rating' : 'View'} <ExternalLink className="w-2.5 h-2.5" />
                              </div>
                           )}
                         </div>

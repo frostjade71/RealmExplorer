@@ -442,84 +442,106 @@ export function DashboardPage() {
 
       <AnimatedPage className="w-full max-w-7xl mx-auto px-8 py-12">
         <FramerIn delay={0.1} className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="flex gap-4 border-b border-zinc-800 w-full sm:w-auto">
-            <button 
-              onClick={() => setActiveTab('servers')}
-              className={`font-headline font-bold text-sm md:text-base pb-3 px-2 transition-colors border-b-2 flex items-center gap-2 ${activeTab === 'servers' ? 'border-realm-green text-white' : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}
-            >
-              <ServerIcon className="w-4 h-4 md:w-5 md:h-5" />
-              Servers
-            </button>
-            <button 
-              onClick={() => setActiveTab('projects')}
-              className={`font-headline font-bold text-sm md:text-base pb-3 px-2 transition-colors border-b-2 flex items-center gap-2 ${activeTab === 'projects' ? 'border-blue-500 text-white' : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}
-            >
-              <Folder className="w-4 h-4 md:w-5 md:h-5" />
-              Projects
-            </button>
-            <button 
-              onClick={() => setActiveTab('saved')}
-              className={`font-headline font-bold text-sm md:text-base pb-3 px-2 transition-colors border-b-2 flex items-center gap-2 ${activeTab === 'saved' ? 'border-orange-500 text-white' : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}
-            >
-              <Bookmark className="w-4 h-4 md:w-5 md:h-5" />
-              Saved
-            </button>
+          <div className="grid grid-cols-3 sm:inline-flex items-center bg-[#121212] border-2 border-[#101010] border-t-black/90 border-l-black/90 border-b-white/15 border-r-white/15 p-1 gap-1 w-full sm:w-auto shadow-[inset_2px_2px_0_rgba(0,0,0,0.6)]">
+            {[
+              { id: 'servers' as const, label: 'Servers', icon: ServerIcon, activeClass: 'bg-[#206324] border-t-[#6be377]/50 border-l-[#6be377]/50' },
+              { id: 'projects' as const, label: 'Projects', icon: Folder, activeClass: 'bg-[#1e4d9b] border-t-[#6ea8ff]/50 border-l-[#6ea8ff]/50' },
+              { id: 'saved' as const, label: 'Saved', icon: Bookmark, activeClass: 'bg-[#9a4b12] border-t-[#ffb066]/50 border-l-[#ffb066]/50' },
+            ].map((tab) => {
+              const Icon = tab.icon
+              const isActive = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative px-2 sm:px-4 py-2 font-pixel text-[9px] sm:text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 transition-colors rounded-none whitespace-nowrap ${
+                    isActive ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]' : 'text-zinc-500 hover:text-zinc-300'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="dashboard-tab-slider"
+                      transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }}
+                      className={`absolute inset-0 border-2 border-b-black/90 border-r-black/90 shadow-[2px_2px_0_rgba(0,0,0,0.6)] ${tab.activeClass}`}
+                    />
+                  )}
+                  <Icon className="relative z-10 w-3.5 h-3.5 shrink-0" />
+                  <span className="relative z-10 leading-none">{tab.label}</span>
+                </button>
+              )
+            })}
           </div>
           
           <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 w-full sm:w-auto">
-            <div className="flex-shrink-0 relative group/limit">
-              <button 
-                onClick={() => {
-                  if (hasReachedProjectLimit) {
-                    toast.warning('Limit Reached', {
-                      description: `You have reached the maximum limit of ${projectLimit} projects.`
-                    })
-                  } else {
-                    setIsProjectModalOpen(true)
-                  }
-                }}
-                className={`border-2 border-b-black/90 border-r-black/90 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-none font-press-start uppercase tracking-wider text-[8px] sm:text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${
-                  hasReachedProjectLimit 
-                    ? 'bg-[#1f1f1f] hover:bg-[#282828] active:bg-[#1a1a1a] border-t-white/10 border-l-white/10 text-zinc-500' 
-                    : 'bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-t-white/30 border-l-white/30 text-zinc-200 hover:text-white'
-                }`}
-              >
-                <span className={`material-symbols-outlined text-[13px] md:text-[14px] group-hover:scale-110 transition-transform ${hasReachedProjectLimit ? 'text-zinc-500' : 'text-blue-400'}`}>add_circle</span>
-                <span>New Project</span>
-              </button>
-            </div>
-
-            <div className="flex-shrink-0 relative group/limit">
-              <button 
-                onClick={() => {
-                  if (hasReachedLimit) {
-                    if (!hasPremiumPerks) {
-                      toast.info('Explorer+ Feature', {
-                        description: 'Upgrade to Explorer+ to list up to 5 servers!'
+            {activeTab === 'projects' && (
+              <div className="flex-shrink-0 relative group/limit">
+                <button 
+                  onClick={() => {
+                    if (hasReachedProjectLimit) {
+                      toast.warning('Limit Reached', {
+                        description: `You have reached the maximum limit of ${projectLimit} projects.`
                       })
                     } else {
-                      toast.warning('Limit Reached', {
-                        description: `You have reached the maximum limit of ${limit} listings.`
-                      })
+                      setIsProjectModalOpen(true)
                     }
-                  } else {
-                    setIsRoleModalOpen(true)
-                  }
-                }}
-                className={`border-2 border-b-black/90 border-r-black/90 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-none font-press-start uppercase tracking-wider text-[8px] sm:text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${
-                  hasReachedLimit 
-                    ? 'bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-t-white/20 border-l-white/20 text-zinc-400' 
-                    : 'bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-t-[#6be377]/50 border-l-[#6be377]/50 text-white'
-                }`}
-              >
-                <img 
-                  src={mcWorldIcon} 
-                  alt="" 
-                  className={`w-3.5 h-3.5 object-contain shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] ${hasReachedLimit ? 'opacity-40 grayscale' : ''}`} 
-                />
-                <span>New Server</span>
-              </button>
-            </div>
+                  }}
+                  className={`border-2 border-b-black/90 border-r-black/90 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-none font-press-start uppercase tracking-wider text-[8px] sm:text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${
+                    hasReachedProjectLimit 
+                      ? 'bg-[#1f1f1f] hover:bg-[#282828] active:bg-[#1a1a1a] border-t-white/10 border-l-white/10 text-zinc-500' 
+                      : 'bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-t-white/30 border-l-white/30 text-zinc-200 hover:text-white'
+                  }`}
+                >
+                  <span className={`material-symbols-outlined text-[13px] md:text-[14px] group-hover:scale-110 transition-transform ${hasReachedProjectLimit ? 'text-zinc-500' : 'text-blue-400'}`}>add_circle</span>
+                  <span>New Project</span>
+                </button>
+              </div>
+            )}
+
+            {activeTab === 'servers' && (
+              <div className="flex-shrink-0 relative group/limit">
+                <button 
+                  onClick={() => {
+                    if (hasReachedLimit) {
+                      if (!hasPremiumPerks) {
+                        toast.info('Explorer+ Feature', {
+                          description: 'Upgrade to Explorer+ to list up to 5 servers!'
+                        })
+                      } else {
+                        toast.warning('Limit Reached', {
+                          description: `You have reached the maximum limit of ${limit} listings.`
+                        })
+                      }
+                    } else {
+                      setIsRoleModalOpen(true)
+                    }
+                  }}
+                  className={`border-2 border-b-black/90 border-r-black/90 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-none font-press-start uppercase tracking-wider text-[8px] sm:text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${
+                    hasReachedLimit 
+                      ? 'bg-[#2b2b2b] hover:bg-[#383838] active:bg-[#202020] border-t-white/20 border-l-white/20 text-zinc-400' 
+                      : 'bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-t-[#6be377]/50 border-l-[#6be377]/50 text-white'
+                  }`}
+                >
+                  <img 
+                    src={mcWorldIcon} 
+                    alt="" 
+                    className={`w-3.5 h-3.5 object-contain shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] ${hasReachedLimit ? 'opacity-40 grayscale' : ''}`} 
+                  />
+                  <span>New Server</span>
+                </button>
+              </div>
+            )}
+
+            {activeTab === 'saved' && (
+              <div className="flex-shrink-0">
+                <Link
+                  to="/servers"
+                  className="bg-[#9a4b12] hover:bg-[#b55815] active:bg-[#7d3c0e] border-2 border-t-[#ffb066]/50 border-l-[#ffb066]/50 border-b-black/90 border-r-black/90 text-white px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-none font-press-start uppercase tracking-wider text-[8px] sm:text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                >
+                  <span className="material-symbols-outlined text-[13px] md:text-[14px]">explore</span>
+                  <span>Browse</span>
+                </Link>
+              </div>
+            )}
           </div>
         </FramerIn>
 

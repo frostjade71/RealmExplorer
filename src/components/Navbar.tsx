@@ -1,8 +1,8 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { useGlobalStats } from '../hooks/queries'
+import { useGlobalStats, useUnreadMailCount } from '../hooks/queries'
 import { useEffect, useState, useRef } from 'react'
-import { Menu, LogOut, LayoutDashboard, Home, Calendar, Globe, Info, Trophy, ChevronDown, Users, BookOpen, ShieldCheck, Medal, ChevronsUp, Pickaxe, Code2, Award, Wrench } from 'lucide-react'
+import { Menu, LogOut, LayoutDashboard, Home, Calendar, Globe, Info, Trophy, ChevronDown, Users, BookOpen, ShieldCheck, Medal, ChevronsUp, Pickaxe, Code2, Award, Wrench, Mail } from 'lucide-react'
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion'
 import { NotificationDropdown } from './NotificationDropdown'
 import { DiscordAvatar } from './DiscordAvatar'
@@ -13,6 +13,7 @@ const GoldGradient = '/upgrades/gold-minecraft-gradient.webp'
 export function Navbar() {
   const { user, profile, signInWithDiscord, signOut, isModerator, isExplorerPlus } = useAuth()
   const { data: stats } = useGlobalStats()
+  const { data: unreadMailCount = 0 } = useUnreadMailCount(user?.id)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileExpanded, setMobileExpanded] = useState<string[]>([])
@@ -36,9 +37,9 @@ export function Navbar() {
 
   const navItems = [
     { label: 'Home', path: '/', icon: <Home className="w-4 h-4" /> },
-    { 
-      label: 'Events', 
-      path: '/rotm', 
+    {
+      label: 'Events',
+      path: '/rotm',
       icon: <Calendar className="w-4 h-4" />,
       children: [
         { label: 'ROTM', path: '/rotm', icon: <Medal className="w-4 h-4" /> },
@@ -48,22 +49,22 @@ export function Navbar() {
         { label: 'OTM Standings', path: '/otm-standings', icon: <ChevronsUp className="w-4 h-4" /> },
       ]
     },
-    { 
-      label: 'Servers', 
-      path: '/servers', 
+    {
+      label: 'Servers',
+      path: '/servers',
       icon: <Globe className="w-4 h-4" />,
       children: [
         { label: 'Leaderboards', path: '/leaderboards', icon: <Trophy className="w-4 h-4" /> },
       ]
     },
-    { 
-      label: 'Projects', 
-      path: '/projects', 
+    {
+      label: 'Projects',
+      path: '/projects',
       icon: <Pickaxe className="w-4 h-4" />
     },
-    { 
-      label: 'About', 
-      path: '/about', 
+    {
+      label: 'About',
+      path: '/about',
       icon: <Info className="w-4 h-4" />,
       children: [
         { label: 'About Us', path: '/about', icon: <Info className="w-4 h-4" /> },
@@ -107,14 +108,14 @@ export function Navbar() {
         </div>
         <div className="relative z-10 flex justify-between items-center px-8 h-16 max-w-7xl mx-auto">
           <Link to="/" className="flex items-center gap-4 group">
-            <motion.div 
+            <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.9 }}
               className="w-14 h-14 flex items-center justify-center"
             >
-              <img 
-                className="w-full h-full object-contain" 
-                alt="RE logo" 
+              <img
+                className="w-full h-full object-contain"
+                alt="RE logo"
                 src="/logoRE.png"
                 width={56}
                 height={56}
@@ -127,9 +128,9 @@ export function Navbar() {
               {navItems.map((item) => {
                 const isActive = location.pathname === item.path
                 const hasChildren = item.children && item.children.length > 0
-                
+
                 return (
-                  <div 
+                  <div
                     key={item.path}
                     className="relative"
                     onMouseEnter={() => hasChildren && handleMouseEnter(item.label)}
@@ -158,7 +159,7 @@ export function Navbar() {
                     {hasChildren && (
                       <AnimatePresence>
                         {activeDropdown === item.label && (
-                          <motion.div 
+                          <motion.div
                             initial={{ opacity: 0, y: 10, scale: 0.95 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 10, scale: 0.95 }}
@@ -188,15 +189,14 @@ export function Navbar() {
                               }
 
                               return (
-                                <Link 
+                                <Link
                                   key={child.path}
                                   to={child.path}
                                   onClick={() => setActiveDropdown(null)}
-                                  className={`relative flex items-center gap-3 px-4 py-2 text-xs transition-colors group/child ${
-                                    isLinkActive 
-                                      ? 'text-white' 
-                                      : 'text-white/80 hover:text-white hover:bg-white/5'
-                                  }`}
+                                  className={`relative flex items-center gap-3 px-4 py-2 text-xs transition-colors group/child ${isLinkActive
+                                    ? 'text-white'
+                                    : 'text-white/80 hover:text-white hover:bg-white/5'
+                                    }`}
                                 >
                                   {isLinkActive && (
                                     <motion.div
@@ -223,16 +223,16 @@ export function Navbar() {
           </div>
           <div className="flex items-center gap-4">
             {!user ? (
-              <button 
+              <button
                 onClick={() => signInWithDiscord(window.location.pathname)}
                 className="bg-[#4752c4] hover:bg-[#5865f2] active:bg-[#3c45a5] border-2 border-t-[#7983f5]/60 border-l-[#7983f5]/60 border-b-black/90 border-r-black/90 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-none font-pixel uppercase tracking-wider text-[8px] sm:text-[9px] leading-none shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-2 transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
               >
-                <svg 
-                  className="w-4 h-4 shrink-0 fill-current drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]" 
-                  viewBox="0 0 24 24" 
+                <svg
+                  className="w-4 h-4 shrink-0 fill-current drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]"
+                  viewBox="0 0 24 24"
                   xmlns="http://www.w3.org/2000/svg"
                 >
-                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
                 </svg>
                 <span className="sm:hidden leading-none -translate-y-[1px]">Login</span>
                 <span className="hidden sm:inline leading-none -translate-y-[1px]">Login with Discord</span>
@@ -240,21 +240,21 @@ export function Navbar() {
             ) : (
               <div className="flex items-center gap-3">
                 <NotificationDropdown />
-                <Link 
+                <Link
                   to={profile?.discord_username ? `/profile/${profile.discord_username}` : '/dashboard'}
                   className="md:hidden relative flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-white/20 active:scale-95 transition-all focus:outline-none"
                   aria-label="Your profile"
                 >
-                  <DiscordAvatar 
-                    src={profile?.discord_avatar || (user.user_metadata?.avatar_url as string | undefined)} 
+                  <DiscordAvatar
+                    src={profile?.discord_avatar || (user.user_metadata?.avatar_url as string | undefined)}
                     decorationUrl={profile?.discord_avatar_decoration}
-                    alt={profile?.discord_username || 'User avatar'} 
+                    alt={profile?.discord_username || 'User avatar'}
                     sizeClassName="w-8 h-8"
                     avatarClassName="rounded-full bg-zinc-800"
                   />
                 </Link>
                 <div className="relative hidden md:block" ref={accountMenuRef}>
-                  <motion.button 
+                  <motion.button
                     whileTap={{ scale: 0.95 }}
                     onClick={() => {
                       if (window.innerWidth >= 768) {
@@ -263,58 +263,71 @@ export function Navbar() {
                     }}
                     className="flex items-center gap-3 bg-white/5 hover:bg-white/10 px-3 py-2 rounded-md transition-colors border border-white/5"
                   >
-                    <DiscordAvatar 
-                      src={profile?.discord_avatar} 
+                    <DiscordAvatar
+                      src={profile?.discord_avatar}
                       decorationUrl={profile?.discord_avatar_decoration}
-                      alt="avatar" 
+                      alt="avatar"
                       sizeClassName="w-8 h-8"
                       avatarClassName="rounded-full bg-zinc-800"
                     />
                     <span className="text-sm font-headline text-white hidden sm:block">{profile?.discord_username || 'User'}</span>
                   </motion.button>
-                  
+
                   <AnimatePresence>
                     {userMenuOpen && (
-                      <motion.div 
+                      <motion.div
                         initial={{ opacity: 0, y: 10, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
                         className="absolute right-0 mt-3 w-48 bg-zinc-900 border border-zinc-800 rounded-md shadow-2xl py-2 flex flex-col gap-1 z-50 overflow-hidden"
                       >
-                        <Link 
+                        <Link
                           to={`/profile/${profile?.discord_username}`}
-                          onClick={() => setUserMenuOpen(false)} 
+                          onClick={() => setUserMenuOpen(false)}
                           className="flex items-center gap-3 px-4 py-2 font-mojangles text-xs text-white/80 hover:text-white hover:bg-zinc-800 transition-colors"
                         >
                           <Users className="w-4 h-4" />
                           Profile
                         </Link>
-                        <Link 
+                        <Link
                           to="/dashboard"
-                          onClick={() => setUserMenuOpen(false)} 
+                          onClick={() => setUserMenuOpen(false)}
                           className="flex items-center gap-3 px-4 py-2 font-mojangles text-xs text-white/80 hover:text-white hover:bg-zinc-800 transition-colors"
                         >
                           <LayoutDashboard className="w-4 h-4" />
                           Your Listings
                         </Link>
+                        <Link
+                          to="/mail"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center gap-3 px-4 py-2 font-mojangles text-xs text-white/80 hover:text-white hover:bg-zinc-800 transition-colors"
+                        >
+                          <Mail className="w-4 h-4" />
+                          <span className="flex-1">Mail</span>
+                          {unreadMailCount > 0 && (
+                            <span className="bg-realm-green text-zinc-950 text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+                              {unreadMailCount > 9 ? '9+' : unreadMailCount}
+                            </span>
+                          )}
+                        </Link>
                         {isModerator && (
-                            <Link 
-                              to="/admin"
-                              onClick={() => setUserMenuOpen(false)} 
-                              className="flex items-center gap-3 px-4 py-2 font-mojangles text-xs text-white hover:bg-zinc-800 transition-colors"
-                            >
+                          <Link
+                            to="/admin"
+                            onClick={() => setUserMenuOpen(false)}
+                            className="flex items-center gap-3 px-4 py-2 font-mojangles text-xs text-white hover:bg-zinc-800 transition-colors"
+                          >
                             <LayoutDashboard className="w-4 h-4" />
                             Panel
                           </Link>
                         )}
-                        <Link 
+                        <Link
                           to="/upgrade"
-                          onClick={() => setUserMenuOpen(false)} 
+                          onClick={() => setUserMenuOpen(false)}
                           className="flex items-center gap-3 px-4 py-2 text-xs text-white font-black hover:opacity-90 transition-all relative overflow-hidden"
-                          style={{ 
-                            backgroundImage: `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url(${GoldGradient})`, 
-                            backgroundSize: 'cover', 
+                          style={{
+                            backgroundImage: `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url(${GoldGradient})`,
+                            backgroundSize: 'cover',
                             backgroundPosition: 'center',
                           }}
                         >
@@ -323,7 +336,7 @@ export function Navbar() {
                             {isExplorerPlus ? 'Explorer+' : 'Upgrade to Explorer+'}
                           </span>
                         </Link>
-                        <button 
+                        <button
                           onClick={() => {
                             setUserMenuOpen(false)
                             signOut()
@@ -339,7 +352,7 @@ export function Navbar() {
                 </div>
               </div>
             )}
-            <motion.button 
+            <motion.button
               whileTap={{ scale: 0.95 }}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="md:hidden text-white ml-1 p-2 rounded hover:bg-white/10 transition-colors flex items-center justify-center focus:outline-none"
@@ -355,7 +368,7 @@ export function Navbar() {
       <AnimatePresence>
         {mobileMenuOpen && (
           <>
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -363,7 +376,7 @@ export function Navbar() {
               className="fixed inset-0 bg-black/60 z-[60] md:hidden"
               style={{ willChange: 'opacity' }}
             />
-            <motion.div 
+            <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
@@ -373,18 +386,18 @@ export function Navbar() {
             >
               <div className="p-6 flex flex-col h-full">
                 <div className="flex items-center justify-between mb-6 border-b border-white/5 pb-3">
-                  <Link 
-                    to="/" 
+                  <Link
+                    to="/"
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center gap-2 group"
                   >
-                    <img 
-                      src="/logoRE.png" 
-                      className="w-10 h-10 object-contain" 
-                      alt="RE Logo" 
+                    <img
+                      src="/logoRE.png"
+                      className="w-10 h-10 object-contain"
+                      alt="RE Logo"
                     />
                   </Link>
-                  <button 
+                  <button
                     onClick={() => setMobileMenuOpen(false)}
                     className="p-2 text-zinc-500 hover:text-white transition-colors"
                   >
@@ -394,66 +407,64 @@ export function Navbar() {
 
                 <div className="flex flex-col gap-1 flex-grow overflow-y-auto pr-2">
                   {navItems.map((item) => {
-                      const isActive = location.pathname === item.path
-                      const hasChildren = item.children && item.children.length > 0
-                      const isDropdown = (item.label === 'Events' || item.label === 'About') && hasChildren
-                      const isExpanded = mobileExpanded.includes(item.label)
-                      const isServers = item.label === 'Servers'
-                      const isProjects = item.label === 'Projects'
-                      
-                      return (
-                       <div key={item.path} className="flex flex-col gap-0.5">
-                         {isDropdown ? (
-                           <button 
-                             onClick={() => {
-                               setMobileExpanded(prev => 
-                                 prev.includes(item.label) 
-                                   ? prev.filter(l => l !== item.label) 
-                                   : [...prev, item.label]
-                               )
-                             }}
-                             className={`flex items-center gap-2.5 px-3 py-1.5 rounded font-mojangles text-[11px] tracking-wide transition-all w-full text-left ${
-                               isActive || isExpanded
-                                 ? 'bg-realm-green/10 text-realm-green' 
-                                 : 'text-white/70 hover:text-white hover:bg-white/5'
-                             }`}
-                           >
-                             <span className="text-realm-green">
-                               {item.icon}
-                             </span>
-                             {item.label}
-                             <ChevronDown className={`ml-auto w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
-                           </button>
-                         ) : (
-                           <Link 
-                             to={item.path}
-                             onClick={() => setMobileMenuOpen(false)}
-                             className={`flex items-center gap-2.5 px-3 py-1.5 rounded font-mojangles text-[11px] tracking-wide transition-all ${
-                               isActive 
-                                 ? 'bg-realm-green text-zinc-950' 
-                                 : isServers
-                                   ? 'text-realm-green border border-realm-green/30'
-                                   : isProjects
-                                     ? 'text-[#3B81F5] border border-[#3B81F5]/30'
-                                     : 'text-white/70 hover:text-white hover:bg-white/5'
-                             }`}
-                           >
-                             <span className={`${isActive ? 'text-zinc-950' : isProjects ? 'text-[#3B81F5]' : 'text-realm-green'} transition-colors`}>
-                               {item.icon}
-                             </span>
-                             {item.label}
-                             
-                             {isServers && (
-                               <span className="ml-auto text-realm-green text-[9px] font-mono font-bold">
-                                 +{stats?.servers || 0}
-                               </span>
-                             )}
-                           </Link>
-                         )}
-                        
+                    const isActive = location.pathname === item.path
+                    const hasChildren = item.children && item.children.length > 0
+                    const isDropdown = (item.label === 'Events' || item.label === 'About') && hasChildren
+                    const isExpanded = mobileExpanded.includes(item.label)
+                    const isServers = item.label === 'Servers'
+                    const isProjects = item.label === 'Projects'
+
+                    return (
+                      <div key={item.path} className="flex flex-col gap-0.5">
+                        {isDropdown ? (
+                          <button
+                            onClick={() => {
+                              setMobileExpanded(prev =>
+                                prev.includes(item.label)
+                                  ? prev.filter(l => l !== item.label)
+                                  : [...prev, item.label]
+                              )
+                            }}
+                            className={`flex items-center gap-2.5 px-3 py-1.5 rounded font-mojangles text-[11px] tracking-wide transition-all w-full text-left ${isActive || isExpanded
+                              ? 'bg-realm-green/10 text-realm-green'
+                              : 'text-white/70 hover:text-white hover:bg-white/5'
+                              }`}
+                          >
+                            <span className="text-realm-green">
+                              {item.icon}
+                            </span>
+                            {item.label}
+                            <ChevronDown className={`ml-auto w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
+                          </button>
+                        ) : (
+                          <Link
+                            to={item.path}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`flex items-center gap-2.5 px-3 py-1.5 rounded font-mojangles text-[11px] tracking-wide transition-all ${isActive
+                              ? 'bg-realm-green text-zinc-950'
+                              : isServers
+                                ? 'text-realm-green border border-realm-green/30'
+                                : isProjects
+                                  ? 'text-[#3B81F5] border border-[#3B81F5]/30'
+                                  : 'text-white/70 hover:text-white hover:bg-white/5'
+                              }`}
+                          >
+                            <span className={`${isActive ? 'text-zinc-950' : isProjects ? 'text-[#3B81F5]' : 'text-realm-green'} transition-colors`}>
+                              {item.icon}
+                            </span>
+                            {item.label}
+
+                            {isServers && (
+                              <span className="ml-auto text-realm-green text-[9px] font-mono font-bold">
+                                +{stats?.servers || 0}
+                              </span>
+                            )}
+                          </Link>
+                        )}
+
                         <AnimatePresence initial={false}>
                           {hasChildren && (isExpanded || !isDropdown) && (
-                            <motion.div 
+                            <motion.div
                               initial={isDropdown ? { height: 0, opacity: 0 } : false}
                               animate={{ height: 'auto', opacity: 1 }}
                               exit={isDropdown ? { height: 0, opacity: 0 } : undefined}
@@ -478,7 +489,7 @@ export function Navbar() {
                                   )
                                 }
                                 return (
-                                  <Link 
+                                  <Link
                                     key={child.path}
                                     to={child.path}
                                     onClick={() => setMobileMenuOpen(false)}
@@ -492,19 +503,19 @@ export function Navbar() {
                             </motion.div>
                           )}
                         </AnimatePresence>
-                       </div>
-                      )
+                      </div>
+                    )
                   })}
                 </div>
 
                 <div className="pt-6 border-t border-white/5 flex flex-col gap-4 mt-auto">
                   {!user ? (
-                     <button 
-                       onClick={() => signInWithDiscord(window.location.pathname)}
-                       className="w-full bg-[#4752c4] hover:bg-[#5865f2] active:bg-[#3c45a5] border-2 border-t-[#7983f5]/60 border-l-[#7983f5]/60 border-b-black/90 border-r-black/90 text-white py-2.5 px-3 rounded-none font-pixel uppercase tracking-wider text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-2 transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
-                     >
+                    <button
+                      onClick={() => signInWithDiscord(window.location.pathname)}
+                      className="w-full bg-[#4752c4] hover:bg-[#5865f2] active:bg-[#3c45a5] border-2 border-t-[#7983f5]/60 border-l-[#7983f5]/60 border-b-black/90 border-r-black/90 text-white py-2.5 px-3 rounded-none font-pixel uppercase tracking-wider text-[9px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-2 transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                    >
                       <svg className="w-4 h-4 shrink-0 fill-current drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
                       </svg>
                       <span className="text-center leading-tight">
                         Login with<br />Discord
@@ -512,18 +523,18 @@ export function Navbar() {
                     </button>
                   ) : (
                     <div className="space-y-2">
-                      <Link 
+                      <Link
                         to="/upgrade"
                         onClick={() => setMobileMenuOpen(false)}
                         className="flex items-center gap-3 px-4 py-3 border border-black/20 rounded transition-all group overflow-hidden relative"
-                        style={{ 
-                          backgroundImage: `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url(${GoldGradient})`, 
-                          backgroundSize: 'cover', 
-                          backgroundPosition: 'center' 
+                        style={{
+                          backgroundImage: `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url(${GoldGradient})`,
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center'
                         }}
                       >
                         <img src={GoldIngot} alt="" className="w-5 h-5 object-contain drop-shadow-[0_0_2px_rgba(0,0,0,0.8)]" />
-                        <span 
+                        <span
                           className="text-white font-headline font-black text-[10px] uppercase tracking-widest"
                           style={{ textShadow: '0 0 4px rgba(0,0,0,0.8)' }}
                         >
@@ -531,52 +542,66 @@ export function Navbar() {
                         </span>
                       </Link>
 
-                      <Link 
+                      <Link
                         to={`/profile/${profile?.discord_username}`}
                         onClick={() => setMobileMenuOpen(false)}
                         className="flex items-center gap-3 px-4 py-2 bg-white/5 hover:bg-white/10 rounded border border-white/5 transition-colors group"
                       >
-                        <DiscordAvatar 
-                          src={profile?.discord_avatar} 
+                        <DiscordAvatar
+                          src={profile?.discord_avatar}
                           decorationUrl={profile?.discord_avatar_decoration}
-                          alt="" 
+                          alt=""
                           sizeClassName="w-8 h-8"
                           avatarClassName="rounded-full border-2 border-realm-green/20"
                         />
                         <span className="text-white text-xs font-bold truncate group-hover:text-realm-green transition-colors">{profile?.discord_username}</span>
                       </Link>
-                      
+
+                      <Link
+                        to="/dashboard"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center justify-center gap-2 px-3 py-2 bg-white/5 hover:bg-white/10 rounded border border-white/5 transition-colors group"
+                      >
+                        <LayoutDashboard className="w-4 h-4 shrink-0 text-white/60 group-hover:text-white transition-colors" />
+                        <span className="text-[10px] font-mojangles leading-none whitespace-nowrap tracking-wider translate-y-[1px] text-white/70 group-hover:text-white transition-colors">My Listings</span>
+                      </Link>
+
                       <div className={`grid ${isModerator ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5`}>
-                        <Link 
-                          to="/dashboard"
+                        <Link
+                          to="/mail"
                           onClick={() => setMobileMenuOpen(false)}
-                          className={`flex ${isModerator ? 'flex-col items-center justify-center gap-1.5 p-2' : 'items-center gap-3 px-4 py-3'} rounded bg-white/5 hover:bg-white/10 transition-colors border border-white/5`}
+                          className="relative flex items-center justify-center gap-1.5 px-2 py-2 rounded bg-white/5 hover:bg-white/10 transition-colors border border-white/5"
                         >
-                          <LayoutDashboard className="w-4 h-4 text-white/60" />
-                          <span className="text-[9px] font-mojangles uppercase tracking-widest text-white/40">Listings</span>
+                          <Mail className="w-4 h-4 shrink-0 text-white/60" />
+                          <span className="text-[10px] font-mojangles leading-none whitespace-nowrap tracking-wider translate-y-[1px] text-white/40">Mail</span>
+                          {unreadMailCount > 0 && (
+                            <span className="absolute top-1 right-1 bg-realm-green text-zinc-950 text-[8px] font-bold px-1 py-0.5 rounded-full leading-none">
+                              {unreadMailCount > 9 ? '9+' : unreadMailCount}
+                            </span>
+                          )}
                         </Link>
                         {isModerator && (
                             <Link 
                               to="/admin"
                               onClick={() => setMobileMenuOpen(false)}
-                              className="flex flex-col items-center justify-center gap-1.5 p-2 rounded bg-realm-green/10 hover:bg-realm-green/20 transition-colors border border-realm-green/20"
+                              className="flex items-center justify-center gap-1.5 px-2 py-2 rounded bg-realm-green/10 hover:bg-realm-green/20 transition-colors border border-realm-green/20"
                             >
-                              <ShieldCheck className="w-4 h-4 text-realm-green" />
-                              <span className="text-[9px] font-mojangles uppercase tracking-widest text-realm-green/60 text-center">Panel</span>
+                              <ShieldCheck className="w-4 h-4 shrink-0 text-realm-green" />
+                              <span className="text-[10px] font-mojangles leading-none whitespace-nowrap tracking-wider translate-y-[1px] text-realm-green/60">Panel</span>
                             </Link>
                         )}
                       </div>
 
-                        <button 
-                          onClick={() => {
-                            setMobileMenuOpen(false)
-                            signOut()
-                          }}
-                          className="flex w-full items-center justify-center gap-3 px-4 py-2 rounded font-mojangles text-[10px] uppercase tracking-[0.2em] text-red-400 bg-red-500/10 hover:bg-red-500/20 transition-colors"
-                        >
-                          <LogOut className="w-3.5 h-3.5" />
-                          Sign Out
-                        </button>
+                      <button
+                        onClick={() => {
+                          setMobileMenuOpen(false)
+                          signOut()
+                        }}
+                        className="flex w-full items-center justify-center gap-3 px-4 py-2 rounded font-mojangles text-[10px] tracking-[0.2em] text-red-400 bg-red-500/10 hover:bg-red-500/20 transition-colors"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        Sign Out
+                      </button>
                     </div>
                   )}
                 </div>

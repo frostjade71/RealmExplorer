@@ -127,10 +127,6 @@ export function AdminAppealsPage() {
     <AnimatedPage>
       <div className="mb-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <FramerIn>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="material-symbols-outlined text-white/40 text-sm">gavel</span>
-            <span className="text-white/40 font-headline text-[10px] tracking-[0.2em] uppercase font-bold text-sm">Staff Only</span>
-          </div>
           <h1 className="text-3xl font-pixel text-white mb-2">Ban Appeals</h1>
           <p className="text-white/40 font-headline text-sm max-w-xl">Review and manage Discord ban appeals from users.</p>
         </FramerIn>
