@@ -154,7 +154,7 @@ export function AppealPage() {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="bg-realm-green hover:bg-realm-green-hover text-zinc-950 px-5 py-2.5 md:px-6 md:py-3 rounded-lg font-headline font-bold transition-colors disabled:opacity-50 flex items-center gap-2 text-sm md:text-base"
+                  className="bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-2 border-t-[#6be377]/50 border-l-[#6be377]/50 border-b-black/90 border-r-black/90 text-white px-5 py-2.5 md:px-6 md:py-3 rounded-none font-pixel uppercase tracking-wider text-[10px] md:text-[11px] shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-2 transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isPending ? (
                     <>

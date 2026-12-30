@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { ShieldCheck, Scale, FileText, Zap, Copyright, ShieldAlert, Menu, X, ChevronRight, TrendingUp, Gavel } from 'lucide-react'
 import { AnimatedPage } from '../components/AnimatedPage'
 import { FramerIn } from '../components/FramerIn'
@@ -8,7 +9,7 @@ const termsSections = [
   { id: 'acceptance', title: 'Acceptance', icon: FileText },
   { id: 'user-conduct', title: 'User Conduct', icon: ShieldAlert },
   { id: 'voting', title: 'Voting Integrity', icon: TrendingUp },
-  { id: 'appeals', title: 'Moderation & Appeals', icon: Gavel },
+  { id: 'appeals', title: 'Moderation and Appeals', icon: Gavel },
   { id: 'subscriptions', title: 'Subscriptions', icon: Zap },
   { id: 'ownership', title: 'Ownership', icon: Copyright },
   { id: 'liability', title: 'Liability', icon: ShieldCheck }
@@ -62,7 +63,7 @@ export function TermsPage() {
             <div className="p-2 rounded-lg bg-white/10 text-white">
               <Scale size={20} />
             </div>
-            <h1 className="font-body font-bold text-white text-lg">Terms</h1>
+            <h1 className="font-pixel uppercase tracking-wide text-white text-base">Terms</h1>
           </div>
           <button 
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -73,7 +74,7 @@ export function TermsPage() {
         </div>
 
         <aside className={`
-          w-full md:w-64 lg:w-72 flex-shrink-0 flex flex-col gap-2 font-headline
+          w-full md:w-64 lg:w-72 flex-shrink-0 flex flex-col gap-2 font-mojangles
           ${isMobileMenuOpen ? 'block' : 'hidden'} md:block
           md:sticky md:top-24
         `}>
@@ -81,7 +82,7 @@ export function TermsPage() {
             <div className="p-2 rounded-lg bg-white/10 text-white">
               <Scale size={20} />
             </div>
-            <h1 className="font-body font-bold text-white text-xl tracking-tight">Terms of Service</h1>
+            <h1 className="font-pixel uppercase tracking-wide text-white text-lg">Terms of Service</h1>
           </div>
 
           <nav className="space-y-1">
@@ -116,14 +117,14 @@ export function TermsPage() {
 
         <FramerIn className="w-full md:flex-1 font-headline bg-zinc-900/30 border border-white/5 rounded-2xl p-6 md:p-10 backdrop-blur-sm">
           <div className="mb-10 md:mb-16 text-center md:text-left">
-            <h1 className="text-2xl sm:text-3xl md:text-5xl font-body font-bold text-white tracking-tight mb-4">Terms of Service</h1>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-pixel uppercase text-white tracking-wide mb-4">Terms of Service</h1>
             <p className="text-zinc-500 font-headline text-xs md:text-lg">Effective Date: August 10, 2026</p>
           </div>
 
           <div className="w-full">
             
             <div id="acceptance" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Acceptance</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Acceptance</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   By using Realm Explorer, you agree to these Terms. If you do not agree, please do not use our services. We may update these terms at any time, and your continued use constitutes acceptance of those changes.
@@ -133,7 +134,7 @@ export function TermsPage() {
 
             {/* User Conduct */}
             <div id="user-conduct" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">User Conduct</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">User Conduct</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   Users are responsible for their content. Prohibited behavior includes:
@@ -149,7 +150,7 @@ export function TermsPage() {
             </div>
 
             <div id="voting" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Voting Integrity</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Voting Integrity</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   To maintain a fair ranking system, any attempt to manipulate votes through the use of bots, proxies, VPNs, or incentivized third-party voting services is strictly prohibited. We reserve the right to reset votes or permanently remove listings that engage in vote manipulation.
@@ -158,16 +159,16 @@ export function TermsPage() {
             </div>
 
             <div id="appeals" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Moderation & Appeals</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Moderation & Appeals</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
-                  We reserve the right to suspend or terminate your account or remove your listings at any time for violations of these Terms. If you believe your account was moderated in error, you may submit a request through our official Appeals system. However, all final moderation decisions rest solely with our administrative team.
+                  We reserve the right to suspend or terminate your account or remove your listings at any time for violations of these Terms. If you believe your account was moderated in error, you may submit a request through our official <Link to="/appeal" className="text-realm-green hover:underline">Appeals system</Link>. However, all final moderation decisions rest solely with our administrative team.
                 </p>
               </div>
             </div>
 
             <div id="subscriptions" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Subscriptions</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Subscriptions</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   <strong className="text-zinc-200">Explorer+</strong> is a monthly subscription billed at $1.49 USD (or current stated price). Subscriptions renew automatically every 30 days unless cancelled.
@@ -183,7 +184,7 @@ export function TermsPage() {
 
             {/* Intellectual Property */}
             <div id="ownership" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Ownership</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Ownership</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   Realm Explorer and its original content are owned by the platform operators. Minecraft and related assets are trademarks of <a href="https://www.minecraft.net/en-us/usage-guidelines" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">Mojang Studios</a>. We do not claim ownership over the server content you list, but you grant us a license to display it.
@@ -193,7 +194,7 @@ export function TermsPage() {
 
             {/* Limitation of Liability */}
             <div id="liability" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Liability</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Liability</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   Realm Explorer is provided "as is." We are not liable for any damages arising from your use of the site, including listing removals, service downtime, or interactions with other users.

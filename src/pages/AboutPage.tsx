@@ -409,7 +409,7 @@ export function AboutPage() {
             href="https://discord.gg/vcwrEznJhG"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 md:gap-3 bg-[#4EC44E] text-[#002202] px-4 md:px-8 py-2 md:py-4 rounded-md font-headline font-bold text-xs md:text-base hover:bg-[#85fc7e] active:scale-95 transition-all"
+            className="bg-[#206324] hover:bg-[#28792d] active:bg-[#1a521e] border-2 border-t-[#6be377]/50 border-l-[#6be377]/50 border-b-black/90 border-r-black/90 text-white px-5 md:px-7 py-2.5 md:py-3.5 rounded-none font-pixel uppercase tracking-wider text-[10px] md:text-xs shadow-[2px_2px_0_rgba(0,0,0,0.6)] active:translate-y-0.5 active:shadow-none inline-flex items-center justify-center gap-2 md:gap-3 group transition-all drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
           >
             Join us Today!
             <span className="material-symbols-outlined text-xs md:text-sm font-bold">arrow_forward</span>

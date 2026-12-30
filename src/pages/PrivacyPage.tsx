@@ -65,7 +65,7 @@ export function PrivacyPage() {
             <div className="p-2 rounded-lg bg-white/10 text-white">
               <Shield size={20} />
             </div>
-            <h1 className="font-body font-bold text-white text-lg">Privacy Policy</h1>
+            <h1 className="font-pixel uppercase tracking-wide text-white text-base">Privacy Policy</h1>
           </div>
           <button 
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -77,7 +77,7 @@ export function PrivacyPage() {
 
         {/* Sidebar Navigation */}
         <aside className={`
-          w-full md:w-64 lg:w-72 flex-shrink-0 flex flex-col gap-2 font-headline
+          w-full md:w-64 lg:w-72 flex-shrink-0 flex flex-col gap-2 font-mojangles
           ${isMobileMenuOpen ? 'block' : 'hidden'} md:block
           md:sticky md:top-24
         `}>
@@ -85,7 +85,7 @@ export function PrivacyPage() {
             <div className="p-2 rounded-lg bg-white/10 text-white">
               <Shield size={20} />
             </div>
-            <h1 className="font-body font-bold text-white text-xl tracking-tight">Privacy Policy</h1>
+            <h1 className="font-pixel uppercase tracking-wide text-white text-lg">Privacy Policy</h1>
           </div>
 
           <nav className="space-y-1">
@@ -120,14 +120,14 @@ export function PrivacyPage() {
 
         <FramerIn className="w-full md:flex-1 font-headline bg-zinc-900/30 border border-white/5 rounded-2xl p-6 md:p-10 backdrop-blur-sm">
           <div className="mb-10 md:mb-16 text-center md:text-left">
-            <h1 className="text-2xl sm:text-3xl md:text-5xl font-body font-bold text-white tracking-tight mb-4">Privacy Policy</h1>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-pixel uppercase text-white tracking-wide mb-4">Privacy Policy</h1>
             <p className="text-zinc-500 font-headline text-xs md:text-lg">Effective Date: November 30, 2026</p>
           </div>
 
           <div className="w-full">
             
             <div id="data-collection" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Data Collection</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Data Collection</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   We collect information to provide and improve our services. This includes:
@@ -144,7 +144,7 @@ export function PrivacyPage() {
             </div>
 
             <div id="data-usage" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">How We Use Data</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">How We Use Data</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   Your data is processed based on legitimate interest and to fulfill our services:
@@ -161,7 +161,7 @@ export function PrivacyPage() {
             </div>
 
             <div id="payments" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Payments</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Payments</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   For Explorer+ subscriptions and Server Sponsorships, payments are handled by <strong>PayPal</strong>.
@@ -173,7 +173,7 @@ export function PrivacyPage() {
             </div>
 
             <div id="your-rights" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Your Rights</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Your Rights</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   Under <a href="https://gdpr.eu/tag/gdpr/" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">GDPR (EU)</a>, <a href="https://oag.ca.gov/privacy/ccpa" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">CCPA (California)</a>, and <a href="https://lgpd-brazil.info/" target="_blank" rel="noopener noreferrer" className="text-realm-green hover:underline">LGPD (Brazil)</a>, you have rights to your data:
@@ -192,7 +192,7 @@ export function PrivacyPage() {
             </div>
 
             <div id="retention" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Retention</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Retention</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   We retain account, listing, and activity data as long as your account is active or until you request deletion. Moderation, audit, report, and appeal logs may be retained as needed for platform safety and abuse prevention. Payment transaction records are kept for a minimum of 7 years to comply with financial and tax regulations.
@@ -201,7 +201,7 @@ export function PrivacyPage() {
             </div>
 
             <div id="cookies" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Cookies</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Cookies</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   We use cookies and browser storage (such as <code>localStorage</code> and <code>sessionStorage</code>) to keep you logged in, remember preferences, and monitor site performance:
@@ -216,7 +216,7 @@ export function PrivacyPage() {
             </div>
 
             <div id="providers" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Providers</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Providers</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   We use trusted third-party services to operate Realm Explorer:
@@ -236,7 +236,7 @@ export function PrivacyPage() {
             </div>
 
             <div id="storage" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Storage</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Storage</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   Realm Explorer&apos;s database and file storage are hosted in <strong>Singapore</strong>. Personal data collected from users globally is transferred to and stored on servers located in Singapore, while third-party providers (such as Vercel, Discord, and PayPal) may process data in other regions. By using the site, you consent to this transfer.
@@ -245,7 +245,7 @@ export function PrivacyPage() {
             </div>
 
             <div id="security" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Security</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Security</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   We use industry-standard encryption (SSL/TLS) and secure database practices (Supabase) to protect your data. However, no method of transmission over the internet is 100% secure.

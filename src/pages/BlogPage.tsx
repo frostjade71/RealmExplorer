@@ -226,7 +226,7 @@ export function BlogPage() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -6, scale: 0.98 }}
                     transition={{ duration: 0.15, ease: 'easeOut' }}
-                    className="absolute left-0 right-0 mt-2 p-2 bg-[#242526]/98 md:bg-[#242526]/95 md:backdrop-blur-xl border-t-2 border-l-2 border-white/10 border-b-2 border-r-2 border-black/60 shadow-2xl rounded-xl z-50 flex flex-col gap-1.5"
+                    className="absolute left-0 right-0 mt-2 p-2 bg-[#242526] md:bg-[#242526]/95 md:backdrop-blur-xl border-t-2 border-l-2 border-white/10 border-b-2 border-r-2 border-black/60 shadow-2xl rounded-xl z-50 flex flex-col gap-1.5"
                   >
                     {CATEGORIES.map((cat) => (
                       <button

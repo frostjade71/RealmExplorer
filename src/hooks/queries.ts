@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import type { 
   Server, 
@@ -1302,5 +1302,97 @@ export function useAdminMail() {
       if (error) throw error
       return (data || []) as unknown as UserMail[]
     }
+  })
+}
+
+export interface GlobalSearchServer {
+  id: string
+  name: string
+  slug: string
+  icon_url: string | null
+  type: ServerType
+  category: string | null
+  votes: number | null
+}
+
+export interface GlobalSearchProject {
+  id: string
+  name: string
+  slug: string
+  icon_url: string | null
+  type: string
+  category: string | null
+  downloads: number | null
+  short_description: string | null
+}
+
+export interface GlobalSearchUser {
+  id: string
+  discord_username: string
+  discord_avatar: string | null
+  discord_avatar_decoration: string | null
+  role: string
+  likes: number | null
+}
+
+export interface GlobalSearchResults {
+  servers: GlobalSearchServer[]
+  projects: GlobalSearchProject[]
+  users: GlobalSearchUser[]
+}
+
+function escapeIlikePattern(value: string) {
+  return value.replace(/[\\%_]/g, '\\$&')
+}
+
+export function useGlobalSearch(rawQuery: string) {
+  const query = rawQuery.trim()
+  const normalized = query.toLowerCase()
+
+  return useQuery<GlobalSearchResults>({
+    queryKey: ['globalSearch', normalized],
+    enabled: query.length >= 1,
+    staleTime: 30_000,
+    placeholderData: keepPreviousData,
+    queryFn: async ({ signal }) => {
+      const pattern = `%${escapeIlikePattern(query)}%`
+
+      const [serversRes, projectsRes, usersRes] = await Promise.all([
+        supabase
+          .from('public_servers')
+          .select('id, name, slug, icon_url, type, category, votes')
+          .eq('status', 'approved')
+          .ilike('name', pattern)
+          .order('votes', { ascending: false })
+          .limit(5)
+          .abortSignal(signal),
+        supabase
+          .from('public_projects' as any)
+          .select('id, name, slug, icon_url, type, category, downloads, short_description')
+          .eq('status', 'approved')
+          .ilike('name', pattern)
+          .order('downloads', { ascending: false })
+          .limit(5)
+          .abortSignal(signal),
+        supabase
+          .from('profiles')
+          .select('id, discord_username, discord_avatar, discord_avatar_decoration, role, likes')
+          .not('discord_username', 'is', null)
+          .ilike('discord_username', pattern)
+          .order('likes', { ascending: false })
+          .limit(5)
+          .abortSignal(signal),
+      ])
+
+      if (serversRes.error && projectsRes.error && usersRes.error) {
+        throw serversRes.error
+      }
+
+      return {
+        servers: (serversRes.data || []) as unknown as GlobalSearchServer[],
+        projects: (projectsRes.data || []) as unknown as GlobalSearchProject[],
+        users: ((usersRes.data || []) as unknown as GlobalSearchUser[]).filter(u => !!u.discord_username),
+      }
+    },
   })
 }

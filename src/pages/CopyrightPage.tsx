@@ -70,7 +70,7 @@ export function CopyrightPage() {
             <div className="p-2 rounded-lg bg-white/10 text-white">
               <Copyright size={20} />
             </div>
-            <h1 className="font-body font-bold text-white text-lg">Copyright Policy</h1>
+            <h1 className="font-pixel uppercase tracking-wide text-white text-base">Copyright Policy</h1>
           </div>
           <button 
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -81,7 +81,7 @@ export function CopyrightPage() {
         </div>
 
         <aside className={`
-          w-full md:w-64 lg:w-72 flex-shrink-0 flex flex-col gap-2 font-headline
+          w-full md:w-64 lg:w-72 flex-shrink-0 flex flex-col gap-2 font-mojangles
           ${isMobileMenuOpen ? 'block' : 'hidden'} md:block
           md:sticky md:top-24
         `}>
@@ -89,7 +89,7 @@ export function CopyrightPage() {
             <div className="p-2 rounded-lg bg-white/10 text-white">
               <Copyright size={20} />
             </div>
-            <h1 className="font-body font-bold text-white text-xl tracking-tight">Copyright Policy</h1>
+            <h1 className="font-pixel uppercase tracking-wide text-white text-lg">Copyright Policy</h1>
           </div>
 
           <nav className="space-y-1">
@@ -124,14 +124,14 @@ export function CopyrightPage() {
 
         <FramerIn className="w-full md:flex-1 font-headline bg-zinc-900/30 border border-white/5 rounded-2xl p-6 md:p-10 backdrop-blur-sm">
           <div className="mb-10 md:mb-16 text-center md:text-left">
-            <h1 className="text-2xl sm:text-3xl md:text-5xl font-body font-bold text-white tracking-tight mb-4">Copyright Policy</h1>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-pixel uppercase text-white tracking-wide mb-4">Copyright Policy</h1>
             <p className="text-zinc-500 font-headline text-xs md:text-lg">Last Updated: May 9, 2026</p>
           </div>
 
           <div className="w-full">
             
             <div id="overview" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Overview</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Overview</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   We take claims of copyright infringement seriously. We will respond to notices of alleged copyright infringement that comply with applicable law. If you believe any materials accessible on or from Realm Explorer (the "Website") infringe your copyright, you may request removal of those materials by submitting written notification to our designated copyright agent.
@@ -140,7 +140,7 @@ export function CopyrightPage() {
             </div>
 
             <div id="dmca-notice" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">DMCA Notice</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">DMCA Notice</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   In accordance with the Digital Millennium Copyright Act (DMCA), your written notice must include:
@@ -160,7 +160,7 @@ export function CopyrightPage() {
             </div>
 
             <div id="copyright-agent" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Copyright Agent</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Copyright Agent</h2>
               <div className="bg-black/40 border border-white/5 rounded-xl p-5 md:p-6 w-full max-w-lg mb-4">
                 <div className="text-zinc-300 font-headline text-sm space-y-1">
                   <p>Copyright Manager</p>
@@ -176,7 +176,7 @@ export function CopyrightPage() {
             </div>
 
             <div id="counter-notice" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Counter Notice</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Counter Notice</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   If you believe your content was removed by mistake, you may file a counter-notification including:
@@ -195,7 +195,7 @@ export function CopyrightPage() {
 
             {/* Repeat Infringers */}
             <div id="repeat-infringers" className="w-full mb-8 md:mb-16 scroll-mt-40 md:scroll-mt-32">
-              <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight mb-3">Repeat Infringers</h2>
+              <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide mb-3">Repeat Infringers</h2>
               <div className="text-zinc-400 text-sm md:text-base leading-relaxed w-full">
                 <p className="mb-3">
                   It is our policy in appropriate circumstances to disable and/or terminate the accounts of users who are repeat infringers.

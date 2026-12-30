@@ -22,7 +22,7 @@ const apiDocsSections: DocSection[] = [
     content: (
       <div className="space-y-6">
         <div className="mb-6">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-body font-bold text-white tracking-tight leading-tight">Public API <span className="inline-flex items-center gap-1 align-middle ml-2"><img src="/beta/93894-testergreen.png" alt="" className="w-4 h-4" /><span className="text-emerald-400 text-xs font-bold uppercase tracking-wider">Beta</span></span></h2>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-pixel uppercase text-white tracking-wide leading-tight">Public API <span className="inline-flex items-center gap-1 align-middle ml-2"><img src="/beta/93894-testergreen.png" alt="" className="w-4 h-4" /><span className="text-emerald-400 text-xs font-mojangles uppercase tracking-wider">Beta</span></span></h2>
           <p className="text-zinc-500 text-sm mt-2 font-mono">{API_BASE}/servers</p>
         </div>
         <p className="text-zinc-400 text-sm md:text-base leading-relaxed">
@@ -33,14 +33,14 @@ const apiDocsSections: DocSection[] = [
           <div className="bg-zinc-900/50 border border-white/5 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
               <div className="p-2 rounded-lg bg-realm-green/10"><Zap size={18} className="text-realm-green" /></div>
-              <h3 className="font-body font-bold text-white text-sm">Free & Open</h3>
+              <h3 className="font-mojangles tracking-wide text-white text-sm">Free & Open</h3>
             </div>
             <p className="text-zinc-500 text-xs leading-relaxed">No API key required. No authentication. Just fetch the URL and get JSON back.</p>
           </div>
           <div className="bg-zinc-900/50 border border-white/5 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
               <div className="p-2 rounded-lg bg-blue-500/10"><ShieldCheck size={18} className="text-blue-400" /></div>
-              <h3 className="font-body font-bold text-white text-sm">Safe Data Only</h3>
+              <h3 className="font-mojangles tracking-wide text-white text-sm">Safe Data Only</h3>
             </div>
             <p className="text-zinc-500 text-xs leading-relaxed">Only approved servers are returned. No private data like IPs, realm codes, or owner info is ever exposed.</p>
           </div>
@@ -49,7 +49,7 @@ const apiDocsSections: DocSection[] = [
         <div className="bg-zinc-900/50 border border-white/5 rounded-xl p-5 mt-6 flex gap-4">
           <ShieldCheck className="text-white flex-shrink-0 mt-1" size={20} />
           <div>
-            <h4 className="text-white font-body font-bold tracking-tight mb-1 text-sm">Rate Limiting</h4>
+            <h4 className="text-white font-mojangles tracking-wide mb-1 text-sm">Rate Limiting</h4>
             <p className="text-zinc-400 text-xs md:text-sm">Responses are cached at the edge for 5 minutes. Please don't poll more frequently than once per minute.</p>
           </div>
         </div>
@@ -63,7 +63,7 @@ const apiDocsSections: DocSection[] = [
     content: (
       <div className="space-y-6">
         <div className="mb-6">
-          <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight">Endpoint</h2>
+          <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide">Endpoint</h2>
         </div>
 
         <div className="bg-zinc-950 border border-white/5 rounded-xl p-5 flex items-center gap-3">
@@ -71,10 +71,10 @@ const apiDocsSections: DocSection[] = [
           <code className="text-zinc-300 text-sm font-mono break-all">{API_BASE}/servers</code>
         </div>
 
-        <h3 className="text-xl font-body font-bold text-white mt-10 mb-5 tracking-tight">Base URL</h3>
+        <h3 className="text-xl font-mojangles tracking-wide text-white mt-10 mb-5">Base URL</h3>
         <CodeBlock code={`${API_BASE}/servers`} language="text" />
 
-        <h3 className="text-xl font-body font-bold text-white mt-10 mb-5 tracking-tight">Quick Example</h3>
+        <h3 className="text-xl font-mojangles tracking-wide text-white mt-10 mb-5">Quick Example</h3>
         <CodeBlock code={`// Fetch all approved servers
 fetch('${API_BASE}/servers')
   .then(res => res.json())
@@ -83,7 +83,7 @@ fetch('${API_BASE}/servers')
     console.log(data.total) // Total count
   })`} language="javascript" />
 
-        <h3 className="text-xl font-body font-bold text-white mt-10 mb-5 tracking-tight">With Filters</h3>
+        <h3 className="text-xl font-mojangles tracking-wide text-white mt-10 mb-5">With Filters</h3>
         <CodeBlock code={`// Fetch top 10 realms sorted by votes
 fetch('${API_BASE}/servers?type=realm&sort=votes&limit=10')
   .then(res => res.json())
@@ -102,7 +102,7 @@ fetch('${API_BASE}/servers?type=realm&sort=votes&limit=10')
     content: (
       <div className="space-y-6">
         <div className="mb-6">
-          <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight">Query Parameters</h2>
+          <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide">Query Parameters</h2>
         </div>
         <p className="text-zinc-400 text-sm md:text-base leading-relaxed">
           All parameters are optional. Combine them freely to filter and paginate results.
@@ -130,7 +130,7 @@ fetch('${API_BASE}/servers?type=realm&sort=votes&limit=10')
           ))}
         </div>
 
-        <h3 className="text-xl font-body font-bold text-white mt-10 mb-5 tracking-tight">Example URLs</h3>
+        <h3 className="text-xl font-mojangles tracking-wide text-white mt-10 mb-5">Example URLs</h3>
         <div className="space-y-3">
           {[
             { label: 'All servers', url: `${API_BASE}/servers` },
@@ -158,7 +158,7 @@ fetch('${API_BASE}/servers?type=realm&sort=votes&limit=10')
     content: (
       <div className="space-y-6">
         <div className="mb-6">
-          <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight">Response Format</h2>
+          <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide">Response Format</h2>
         </div>
         <p className="text-zinc-400 text-sm md:text-base leading-relaxed">
           All responses are JSON. Successful responses have this structure:
@@ -191,7 +191,7 @@ fetch('${API_BASE}/servers?type=realm&sort=votes&limit=10')
   ]
 }`} />
 
-        <h3 className="text-xl font-body font-bold text-white mt-10 mb-5 tracking-tight">Field Reference</h3>
+        <h3 className="text-xl font-mojangles tracking-wide text-white mt-10 mb-5">Field Reference</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -233,7 +233,7 @@ fetch('${API_BASE}/servers?type=realm&sort=votes&limit=10')
         <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-5 mt-6 flex gap-4">
           <ShieldCheck className="text-amber-400 flex-shrink-0 mt-1" size={20} />
           <div>
-            <h4 className="text-amber-400 font-body font-bold tracking-tight mb-1 text-sm">Privacy</h4>
+            <h4 className="text-amber-400 font-mojangles tracking-wide mb-1 text-sm">Privacy</h4>
             <p className="text-amber-400/80 text-xs md:text-sm">Server IPs, realm codes, ports, and owner information are never included in API responses.</p>
           </div>
         </div>
@@ -247,10 +247,10 @@ fetch('${API_BASE}/servers?type=realm&sort=votes&limit=10')
     content: (
       <div className="space-y-6">
         <div className="mb-6">
-          <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight">Code Examples</h2>
+          <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide">Code Examples</h2>
         </div>
 
-        <h3 className="text-lg font-body font-bold text-white mb-4 tracking-tight">JavaScript / HTML</h3>
+        <h3 className="text-lg font-mojangles tracking-wide text-white mb-4">JavaScript / HTML</h3>
         <p className="text-zinc-400 text-sm mb-4">Display servers on your website:</p>
         <CodeBlock code={`<div id="server-list"></div>
 
@@ -273,7 +273,7 @@ fetch('${API_BASE}/servers?type=realm&sort=votes&limit=10')
     })
 </script>`} language="html" />
 
-        <h3 className="text-lg font-body font-bold text-white mt-10 mb-4 tracking-tight">React</h3>
+        <h3 className="text-lg font-mojangles tracking-wide text-white mt-10 mb-4">React</h3>
         <CodeBlock code={`import { useState, useEffect } from 'react'
 
 function ServerList() {
@@ -298,7 +298,7 @@ function ServerList() {
   )
 }`} language="jsx" />
 
-        <h3 className="text-lg font-body font-bold text-white mt-10 mb-4 tracking-tight">Python</h3>
+        <h3 className="text-lg font-mojangles tracking-wide text-white mt-10 mb-4">Python</h3>
         <CodeBlock code={`import requests
 
 response = requests.get('${API_BASE}/servers', params={
@@ -311,7 +311,7 @@ data = response.json()
 for server in data['data']:
     print(f"{server['name']} — {server['votes']} votes")`} language="python" />
 
-        <h3 className="text-lg font-body font-bold text-white mt-10 mb-4 tracking-tight">cURL</h3>
+        <h3 className="text-lg font-mojangles tracking-wide text-white mt-10 mb-4">cURL</h3>
         <CodeBlock code={`curl "${API_BASE}/servers?type=realm&sort=votes&limit=10"`} language="bash" />
       </div>
     )
@@ -323,7 +323,7 @@ for server in data['data']:
     content: (
       <div className="space-y-6">
         <div className="mb-6">
-          <h2 className="text-2xl md:text-3xl font-body font-bold text-white tracking-tight">Attribution & Guidelines</h2>
+          <h2 className="text-xl md:text-2xl font-pixel uppercase text-white tracking-wide">Attribution & Guidelines</h2>
         </div>
         <p className="text-zinc-400 text-sm md:text-base leading-relaxed">
           The Realm Explorer API is free to use. We only ask that you follow these guidelines:
@@ -351,7 +351,7 @@ for server in data['data']:
         <div className="bg-zinc-900/50 border border-white/5 rounded-xl p-5 mt-8 flex gap-4">
           <Zap className="text-white flex-shrink-0 mt-1" size={20} />
           <div>
-            <h4 className="text-white font-body font-bold tracking-tight mb-1 text-sm">Questions?</h4>
+            <h4 className="text-white font-mojangles tracking-wide mb-1 text-sm">Questions?</h4>
             <p className="text-zinc-400 text-xs md:text-sm">Join our <a href="https://discord.gg/G8CyUZjPRt" target="_blank" rel="noopener noreferrer" className="underline hover:text-white transition-colors">Discord server</a> if you have questions or need help integrating the API.</p>
           </div>
         </div>
@@ -406,7 +406,7 @@ export function ApiDocsPage() {
             <div className="p-2 rounded-lg bg-white/10 text-white">
               <Code2 size={20} />
             </div>
-            <h1 className="font-body font-bold text-white text-lg">API Docs</h1>
+            <h1 className="font-pixel uppercase tracking-wide text-white text-base">API Docs</h1>
           </div>
           <button 
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -417,7 +417,7 @@ export function ApiDocsPage() {
         </div>
 
         <aside className={`
-          w-full md:w-64 lg:w-72 flex-shrink-0 flex flex-col gap-2 font-headline
+          w-full md:w-64 lg:w-72 flex-shrink-0 flex flex-col gap-2 font-mojangles
           ${isMobileMenuOpen ? 'block' : 'hidden'} md:block
           md:sticky md:top-24
         `}>
@@ -425,7 +425,7 @@ export function ApiDocsPage() {
             <div className="p-2 rounded-lg bg-white/10 text-white">
               <Code2 size={20} />
             </div>
-            <h1 className="font-body font-bold text-white text-xl tracking-tight">API Docs</h1>
+            <h1 className="font-pixel uppercase tracking-wide text-white text-lg">API Docs</h1>
           </div>
 
           <nav className="space-y-1">
@@ -492,7 +492,7 @@ export function ApiDocsPage() {
               }}
               disabled={!hasNext}
               className={`
-                flex items-center justify-center px-6 h-10 rounded-lg font-body font-bold text-sm transition-all
+                flex items-center justify-center px-6 h-10 rounded-lg font-mojangles text-sm transition-all
                 ${hasNext 
                   ? 'bg-realm-green text-zinc-950 hover:bg-realm-green/90' 
                   : 'bg-zinc-900 text-zinc-600 cursor-not-allowed opacity-50'}

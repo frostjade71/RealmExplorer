@@ -330,13 +330,13 @@ export function DirectoryPage({ landing }: { landing?: LandingPage }) {
         className="w-full space-y-6 md:space-y-8 mb-10 md:mb-12"
       >
         {/* Search and Sort Row */}
-        <div className="w-full flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div className="w-full flex flex-col md:flex-row gap-4 items-center justify-between md:justify-end">
           <div className="relative w-full max-w-md group">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-realm-green transition-colors" />
             <input 
               type="text" 
               placeholder="Search by name..." 
-              className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-11 pr-10 py-2.5 md:py-3 text-[13px] md:text-sm text-white placeholder-zinc-500 outline-none focus:border-realm-green transition-all font-headline focus:ring-1 focus:ring-realm-green/50 shadow-xl"
+              className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-11 pr-10 py-2.5 md:py-3 text-[13px] md:text-sm text-white placeholder-zinc-500 outline-none focus:border-realm-green transition-all font-mojangles tracking-wide focus:ring-1 focus:ring-realm-green/50 shadow-xl"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
             />
