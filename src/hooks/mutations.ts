@@ -190,6 +190,8 @@ export function useUpdateServerStatusMutation() {
       const { error: statusError } = await supabase.from('servers').update({ status }).eq('id', id)
       if (statusError) throw statusError
 
+      const failedDiscordTargets: string[] = []
+
       // 2. Notification if approved
       if (status === 'approved' && server?.owner_id) {
         onProgress?.({ message: 'Creating in-app notification...', progress: 50 })
@@ -228,34 +230,34 @@ export function useUpdateServerStatusMutation() {
           related_id: id
         } as any)
 
-        // 2a. Discord Notification
+        // 2a. Discord Notification (sequential to avoid simultaneous preflight/cold-start stalls)
         if (server.name && server.slug) {
           onProgress?.({ message: 'Sending new listing to discord....', progress: 70 })
 
           if (server.status === 'pending') {
-            // New submission: Notify Public AND Logs
-            await Promise.allSettled([
-              sendApprovalNotification({
-                serverName: server.name,
-                adminName: adminName || 'A Staff Member',
-                slug: server.slug,
-                iconUrl: server.icon_url,
-                type: 'new_listing',
-                target: 'public'
-              }),
-              sendApprovalNotification({
-                serverName: server.name,
-                adminName: adminName || 'A Staff Member',
-                slug: server.slug,
-                iconUrl: server.icon_url,
-                type: 'new_listing',
-                target: 'logs',
-                previousStatus: server.status
-              })
-            ])
+            const publicResult = await sendApprovalNotification({
+              serverName: server.name,
+              adminName: adminName || 'A Staff Member',
+              slug: server.slug,
+              iconUrl: server.icon_url,
+              type: 'new_listing',
+              target: 'public'
+            })
+            if (!publicResult.success) failedDiscordTargets.push('public announcement')
+
+            const logsResult = await sendApprovalNotification({
+              serverName: server.name,
+              adminName: adminName || 'A Staff Member',
+              slug: server.slug,
+              iconUrl: server.icon_url,
+              type: 'new_listing',
+              target: 'logs',
+              previousStatus: server.status
+            })
+            if (!logsResult.success) failedDiscordTargets.push('audit log channel')
           } else {
             // Asset update: Notify Logs only
-            await sendApprovalNotification({
+            const logsResult = await sendApprovalNotification({
               serverName: server.name,
               adminName: adminName || 'A Staff Member',
               slug: server.slug,
@@ -264,6 +266,7 @@ export function useUpdateServerStatusMutation() {
               target: 'logs',
               previousStatus: server.status
             })
+            if (!logsResult.success) failedDiscordTargets.push('audit log channel')
           }
         }
       }
@@ -282,13 +285,14 @@ export function useUpdateServerStatusMutation() {
       // 3a. Log to Discord if status changed but NOT approved or rejected
       if ((status === 'approved' || status === 'rejected') && server?.name && status !== server.status) {
         onProgress?.({ message: 'Logging submission status to Discord...', progress: 95 })
-        await sendSubmissionLogNotification({
+        const submissionLogResult = await sendSubmissionLogNotification({
           targetName: server.name,
           isProject: false,
           status: status === 'approved' ? 'approved' : 'denied',
           adminName: adminName || 'A Staff Member',
           previousStatus: server.status
         })
+        if (!submissionLogResult.success) failedDiscordTargets.push('staff submission log')
       } else if (status !== 'approved' && status !== 'rejected' && server?.name && status !== server.status) {
         await sendLogNotification({
           action: '📝 Server Status Updated',
@@ -297,7 +301,16 @@ export function useUpdateServerStatusMutation() {
         })
       }
 
-      onProgress?.({ message: 'Server approved successfully!', progress: 100 })
+      const discordWarning = failedDiscordTargets.length > 0
+        ? `Server approved, but Discord failed for: ${failedDiscordTargets.join(', ')}.`
+        : undefined
+
+      onProgress?.({
+        message: discordWarning ? 'Approved with Discord notification warning' : 'Server approved successfully!',
+        progress: 100
+      })
+
+      return { discordWarning }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminServers'] })
@@ -1653,6 +1666,8 @@ export function useUpdateProjectStatusMutation() {
         } as any)
       }
 
+      const failedDiscordTargets: string[] = []
+
       if (adminId) {
         onProgress?.({ message: 'Recording audit logs...', progress: 70 })
         await logAction(
@@ -1667,29 +1682,30 @@ export function useUpdateProjectStatusMutation() {
           onProgress?.({ message: 'Sending new listing to discord....', progress: 85 })
 
           if (!project.has_been_approved) {
-            await Promise.allSettled([
-              sendApprovalNotification({
-                serverName: project.name,
-                adminName: adminName || 'A Staff Member',
-                slug: project.slug,
-                iconUrl: project.icon_url,
-                type: 'new_listing',
-                target: 'public',
-                isProject: true
-              }),
-              sendApprovalNotification({
-                serverName: project.name,
-                adminName: adminName || 'A Staff Member',
-                slug: project.slug,
-                iconUrl: project.icon_url,
-                type: 'new_listing',
-                target: 'logs',
-                previousStatus: project.status,
-                isProject: true
-              })
-            ])
+            const publicResult = await sendApprovalNotification({
+              serverName: project.name,
+              adminName: adminName || 'A Staff Member',
+              slug: project.slug,
+              iconUrl: project.icon_url,
+              type: 'new_listing',
+              target: 'public',
+              isProject: true
+            })
+            if (!publicResult.success) failedDiscordTargets.push('public announcement')
+
+            const logsResult = await sendApprovalNotification({
+              serverName: project.name,
+              adminName: adminName || 'A Staff Member',
+              slug: project.slug,
+              iconUrl: project.icon_url,
+              type: 'new_listing',
+              target: 'logs',
+              previousStatus: project.status,
+              isProject: true
+            })
+            if (!logsResult.success) failedDiscordTargets.push('audit log channel')
           } else {
-            await sendApprovalNotification({
+            const logsResult = await sendApprovalNotification({
               serverName: project.name,
               adminName: adminName || 'A Staff Member',
               slug: project.slug,
@@ -1699,18 +1715,20 @@ export function useUpdateProjectStatusMutation() {
               previousStatus: project.status,
               isProject: true
             })
+            if (!logsResult.success) failedDiscordTargets.push('audit log channel')
           }
         }
 
         if ((status === 'approved' || status === 'rejected') && project?.name && status !== project.status) {
           onProgress?.({ message: 'Logging submission status to Discord...', progress: 95 })
-          await sendSubmissionLogNotification({
+          const submissionLogResult = await sendSubmissionLogNotification({
             targetName: project.name,
             isProject: true,
             status: status === 'approved' ? 'approved' : 'denied',
             adminName: adminName || 'A Staff Member',
             previousStatus: project.status
           })
+          if (!submissionLogResult.success) failedDiscordTargets.push('staff submission log')
         } else if (status !== 'approved' && status !== 'rejected' && project?.name && status !== project.status) {
           await sendLogNotification({
             action: '📝 Project Status Updated',
@@ -1720,8 +1738,15 @@ export function useUpdateProjectStatusMutation() {
         }
       }
 
-      onProgress?.({ message: 'Project approved successfully!', progress: 100 })
-      return data
+      const discordWarning = failedDiscordTargets.length > 0
+        ? `Project approved, but Discord failed for: ${failedDiscordTargets.join(', ')}.`
+        : undefined
+
+      onProgress?.({
+        message: discordWarning ? 'Approved with Discord notification warning' : 'Project approved successfully!',
+        progress: 100
+      })
+      return { ...(data as any), discordWarning }
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['adminProjects'] })

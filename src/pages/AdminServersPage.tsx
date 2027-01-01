@@ -116,7 +116,7 @@ export function AdminServersPage() {
       })
 
       try {
-        await updateMutation.mutateAsync({
+        const result = await updateMutation.mutateAsync({
           id,
           status: newStatus,
           adminId: profile?.id,
@@ -133,13 +133,19 @@ export function AdminServersPage() {
         setActionProgress(prev => ({
           ...prev,
           progress: 100,
-          message: 'Server approved successfully!',
+          message: result?.discordWarning ? 'Approved with Discord notification warning' : 'Server approved successfully!',
           isCompleted: true
         }))
 
-        toast.success('Server Approved', {
-          description: `${serverName || 'The server'} has been approved.`
-        })
+        if (result?.discordWarning) {
+          toast.warning('Server Approved (Discord Warning)', {
+            description: result.discordWarning
+          })
+        } else {
+          toast.success('Server Approved', {
+            description: `${serverName || 'The server'} has been approved.`
+          })
+        }
 
         setTimeout(() => {
           setActionProgress(prev => ({ ...prev, isOpen: false, targetId: null }))

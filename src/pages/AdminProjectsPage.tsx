@@ -93,7 +93,7 @@ export function AdminProjectsPage() {
       })
 
       try {
-        await updateMutation.mutateAsync({
+        const result = await updateMutation.mutateAsync({
           id,
           status: newStatus,
           adminId: profile?.id,
@@ -110,13 +110,19 @@ export function AdminProjectsPage() {
         setActionProgress(prev => ({
           ...prev,
           progress: 100,
-          message: 'Project approved successfully!',
+          message: result?.discordWarning ? 'Approved with Discord notification warning' : 'Project approved successfully!',
           isCompleted: true
         }))
 
-        toast.success('Project Approved', {
-          description: `${projectName || 'The project'} has been approved.`
-        })
+        if (result?.discordWarning) {
+          toast.warning('Project Approved (Discord Warning)', {
+            description: result.discordWarning
+          })
+        } else {
+          toast.success('Project Approved', {
+            description: `${projectName || 'The project'} has been approved.`
+          })
+        }
 
         setTimeout(() => {
           setActionProgress(prev => ({ ...prev, isOpen: false, targetId: null }))

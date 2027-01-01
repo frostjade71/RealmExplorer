@@ -1,6 +1,38 @@
 import type { ServerStatus } from '../types';
 import { supabase } from './supabase';
 
+export type DiscordNotificationResult = {
+  success: boolean;
+  error?: unknown;
+};
+
+async function invokeDiscordNotification(
+  body: Record<string, unknown>,
+  { retries = 2, timeoutMs = 10000 }: { retries?: number; timeoutMs?: number } = {}
+): Promise<DiscordNotificationResult> {
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const { error } = await supabase.functions.invoke('discord-notification', {
+        body,
+        timeout: timeoutMs,
+      });
+
+      if (error) throw error;
+      return { success: true };
+    } catch (error) {
+      lastError = error;
+      if (attempt < retries) {
+        const delayMs = 600 * (attempt + 1);
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
+    }
+  }
+
+  return { success: false, error: lastError };
+}
+
 export async function sendApprovalNotification(params: {
   serverName: string;
   adminName: string;
@@ -10,28 +42,26 @@ export async function sendApprovalNotification(params: {
   target?: 'public' | 'logs';
   previousStatus?: string | null;
   isProject?: boolean;
-}) {
-  try {
-    const { error } = await supabase.functions.invoke('discord-notification', {
-      body: {
-        type: 'approval',
-        payload: {
-          serverName: params.serverName,
-          adminName: params.adminName,
-          slug: params.slug,
-          iconUrl: params.iconUrl,
-          approvalType: params.type || 'new_listing',
-          target: params.target || 'public',
-          previousStatus: params.previousStatus,
-          isProject: params.isProject,
-        }
-      }
-    });
+}): Promise<DiscordNotificationResult> {
+  const result = await invokeDiscordNotification({
+    type: 'approval',
+    payload: {
+      serverName: params.serverName,
+      adminName: params.adminName,
+      slug: params.slug,
+      iconUrl: params.iconUrl,
+      approvalType: params.type || 'new_listing',
+      target: params.target || 'public',
+      previousStatus: params.previousStatus,
+      isProject: params.isProject,
+    }
+  });
 
-    if (error) throw error;
-  } catch (error) {
-    console.error('Failed to send Discord approval notification:', error);
+  if (!result.success) {
+    console.error(`Failed to send Discord approval notification (${params.target || 'public'}):`, result.error);
   }
+
+  return result;
 }
 
 export async function sendStaffReviewNotification(params: {
@@ -86,25 +116,23 @@ export async function sendSubmissionLogNotification(params: {
   status: 'approved' | 'denied';
   adminName: string;
   previousStatus?: string;
-}) {
-  try {
-    const { error } = await supabase.functions.invoke('discord-notification', {
-      body: {
-        type: 'submission_log',
-        payload: {
-          targetName: params.targetName,
-          isProject: params.isProject,
-          status: params.status,
-          adminName: params.adminName,
-          previousStatus: params.previousStatus,
-        }
-      }
-    });
+}): Promise<DiscordNotificationResult> {
+  const result = await invokeDiscordNotification({
+    type: 'submission_log',
+    payload: {
+      targetName: params.targetName,
+      isProject: params.isProject,
+      status: params.status,
+      adminName: params.adminName,
+      previousStatus: params.previousStatus,
+    }
+  });
 
-    if (error) throw error;
-  } catch (error) {
-    console.error('Failed to send Submission Log notification:', error);
+  if (!result.success) {
+    console.error('Failed to send Submission Log notification:', result.error);
   }
+
+  return result;
 }
 
 export async function sendLogNotification(params: {
